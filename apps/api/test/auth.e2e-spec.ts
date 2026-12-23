@@ -240,6 +240,10 @@ describe('Autenticação e gerenciamento de usuários (e2e)', () => {
       expect(unknownEmail.body.message).toBe('E-mail ou senha inválidos.');
       expect(wrongPassword.body.accessToken).toBeUndefined();
       expect(unknownEmail.body.accessToken).toBeUndefined();
+      expect(JSON.stringify(wrongPassword.body)).not.toContain('SenhaErrada999');
+      expect(JSON.stringify(unknownEmail.body)).not.toContain(PASSWORD);
+      expect(wrongPassword.headers['cache-control']).toBe('no-store');
+      expect(wrongPassword.headers['x-powered-by']).toBeUndefined();
 
       const attempts = await prisma.login_attempts.findMany({ where: { email, success: false } });
       expect(attempts.length).toBeGreaterThanOrEqual(1);
@@ -256,6 +260,11 @@ describe('Autenticação e gerenciamento de usuários (e2e)', () => {
       expect(typeof response.body.accessToken).toBe('string');
       expect(typeof response.body.refreshToken).toBe('string');
       expect(response.body.user.password_hash).toBeUndefined();
+      expect(response.body.user.password).toBeUndefined();
+      expect(response.headers['cache-control']).toBe('no-store');
+      expect(response.headers['pragma']).toBe('no-cache');
+      expect(response.headers['x-powered-by']).toBeUndefined();
+      expect(JSON.stringify(response.body)).not.toContain(PASSWORD);
 
       const sessionId = response.body.refreshToken.split('.')[0];
       const session = await prisma.user_sessions.findUniqueOrThrow({ where: { id: sessionId } });
@@ -269,6 +278,8 @@ describe('Autenticação e gerenciamento de usuários (e2e)', () => {
 
       const me = await api().get('/api/auth/me').set(bearer(response.body.accessToken)).expect(200);
       expect(me.body.user).toMatchObject({ id: userId, email, profiles: ['CUSTOMER'] });
+      expect(me.headers['cache-control']).toBe('no-store');
+      expect(JSON.stringify(me.body)).not.toContain('password');
 
       const usersMe = await api().get('/api/users/me').set(bearer(response.body.accessToken)).expect(200);
       expect(usersMe.body.user.email).toBe(email);

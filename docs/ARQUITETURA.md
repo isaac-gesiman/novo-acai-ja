@@ -73,6 +73,7 @@ Cada módulo possui responsabilidade única, controllers, services, DTOs e teste
   - *Público:* Logos, imagens de lojas/produtos e texturas.
   - *Privado:* CNH, documentos de entregadores/lojas e comprovantes administrativos (nunca em diretórios públicos; acesso via URL assinada ou endpoint autenticado com verificação de papel).
 - **Testes:** Unitários (regras de negócio, preços em centavos, máquina de estados), integração (API + PostgreSQL/PostGIS + isolamento entre lojas) e E2E (fluxos críticos).
+- **Credenciais e DevTools (F12):** a API envia `Cache-Control: no-store`, `Pragma: no-cache`, `X-Content-Type-Options: nosniff` e oculta `X-Powered-By`; respostas de autenticação nunca incluem senha/hash. O frontend (Etapa 11), ao ser criado, deve seguir: campo de senha com `type="password"` e `autocomplete="current-password"` sem valor pré-preenchido; nenhuma credencial de teste ou produção no HTML/JS; nenhum `console.log` de login/senha/token; access token apenas em memória e renovação via refresh token em cookie `HttpOnly`, `Secure` e `SameSite` (ou estratégia equivalente aprovada), nunca em `localStorage` ou query string; logout deve limpar estado e chamar o endpoint de logout.
 
 ## 6. Integrações Necessárias e Pendências
 

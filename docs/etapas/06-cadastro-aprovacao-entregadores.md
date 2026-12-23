@@ -122,6 +122,12 @@ Importante: o envio da imagem da CNH não comprova habilitação nem autorizaç�
   14. conta existente (cliente) vinculada ao cadastro de entregador sem novo usuário;
   15. exigência de requisitos legais de motofrete (CNH A/AB, placa, 21 anos, EAR, curso, autorização municipal e 2 anos de categoria) antes da aprovação.
 
+## Proteção de Credenciais e Inspeção (F12)
+- A API não expõe senha, hash ou chaves em respostas de cadastro, login, renovação ou perfil; erros de login não ecoam credenciais.
+- Todas as respostas recebem `Cache-Control: no-store`, `Pragma: no-cache` e `X-Content-Type-Options: nosniff`; o cabeçalho `X-Powered-By` é desativado (mídia pública sobrescreve o cache quando necessário).
+- `.gitignore` bloqueia `.env` e variantes (exceto `.env.example`), chaves/certificados, arquivos de credenciais, dumps, uploads, armazenamento privado, logs e builds.
+- O frontend ainda não existe (Etapa 11). As regras para o formulário de login (campo `type="password"`, `autocomplete="current-password"`, sem pré-preenchimento, sem credenciais no HTML/JS, sem `console.log`, token fora de `localStorage`) estão em `docs/ARQUITETURA.md`.
+
 ## Pendências e Riscos Externos
 - Validação oficial de CNH/observação EAR junto à SENATRAN/Denatran ou órgão estadual e confirmação de autorização municipal de motofrete: não há integração externa; por enquanto são declarações conferidas manualmente na análise.
 - Política de retenção: `retention_until` e `expires_at` são gravados, mas a exclusão física automática após o prazo ainda depende de job agendado.
