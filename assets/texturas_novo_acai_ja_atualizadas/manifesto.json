@@ -1,0 +1,717 @@
+[
+  {
+    "nome": "acai cremoso",
+    "categoria": "acai",
+    "textura": "acai/acai_cremoso.png"
+  },
+  {
+    "nome": "acai claro",
+    "categoria": "acai",
+    "textura": "acai/acai_claro.png"
+  },
+  {
+    "nome": "acai com leite",
+    "categoria": "acai",
+    "textura": "acai/acai_com_leite.png"
+  },
+  {
+    "nome": "vitamina de banana",
+    "categoria": "acai",
+    "textura": "acai/vitamina_de_banana.png"
+  },
+  {
+    "nome": "vitamina de morango",
+    "categoria": "acai",
+    "textura": "acai/vitamina_de_morango.png"
+  },
+  {
+    "nome": "vitamina de acai",
+    "categoria": "acai",
+    "textura": "acai/vitamina_de_acai.png"
+  },
+  {
+    "nome": "morango",
+    "categoria": "frutas",
+    "textura": "frutas/morango.png"
+  },
+  {
+    "nome": "banana",
+    "categoria": "frutas",
+    "textura": "frutas/banana.png"
+  },
+  {
+    "nome": "kiwi",
+    "categoria": "frutas",
+    "textura": "frutas/kiwi.png"
+  },
+  {
+    "nome": "manga",
+    "categoria": "frutas",
+    "textura": "frutas/manga.png"
+  },
+  {
+    "nome": "uva",
+    "categoria": "frutas",
+    "textura": "frutas/uva.png"
+  },
+  {
+    "nome": "abacaxi",
+    "categoria": "frutas",
+    "textura": "frutas/abacaxi.png"
+  },
+  {
+    "nome": "melao",
+    "categoria": "frutas",
+    "textura": "frutas/melao.png"
+  },
+  {
+    "nome": "melancia",
+    "categoria": "frutas",
+    "textura": "frutas/melancia.png"
+  },
+  {
+    "nome": "mirtilo",
+    "categoria": "frutas",
+    "textura": "frutas/mirtilo.png"
+  },
+  {
+    "nome": "coco",
+    "categoria": "frutas",
+    "textura": "frutas/coco.png"
+  },
+  {
+    "nome": "leite ninho",
+    "categoria": "cremes",
+    "textura": "cremes/leite_ninho.png"
+  },
+  {
+    "nome": "nutella",
+    "categoria": "cremes",
+    "textura": "cremes/nutella.png"
+  },
+  {
+    "nome": "chocolate",
+    "categoria": "cremes",
+    "textura": "cremes/chocolate.png"
+  },
+  {
+    "nome": "pistache",
+    "categoria": "cremes",
+    "textura": "cremes/pistache.png"
+  },
+  {
+    "nome": "doce de leite",
+    "categoria": "cremes",
+    "textura": "cremes/doce_de_leite.png"
+  },
+  {
+    "nome": "pacoca cremosa",
+    "categoria": "cremes",
+    "textura": "cremes/pacoca_cremosa.png"
+  },
+  {
+    "nome": "creme de morango",
+    "categoria": "cremes",
+    "textura": "cremes/creme_de_morango.png"
+  },
+  {
+    "nome": "baunilha",
+    "categoria": "cremes",
+    "textura": "cremes/baunilha.png"
+  },
+  {
+    "nome": "brigadeiro",
+    "categoria": "cremes",
+    "textura": "cremes/brigadeiro.png"
+  },
+  {
+    "nome": "maracuja",
+    "categoria": "cremes",
+    "textura": "cremes/maracuja.png"
+  },
+  {
+    "nome": "mel",
+    "categoria": "coberturas",
+    "textura": "coberturas/mel.png"
+  },
+  {
+    "nome": "calda chocolate",
+    "categoria": "coberturas",
+    "textura": "coberturas/calda_chocolate.png"
+  },
+  {
+    "nome": "calda morango",
+    "categoria": "coberturas",
+    "textura": "coberturas/calda_morango.png"
+  },
+  {
+    "nome": "calda caramelo",
+    "categoria": "coberturas",
+    "textura": "coberturas/calda_caramelo.png"
+  },
+  {
+    "nome": "leite condensado",
+    "categoria": "coberturas",
+    "textura": "coberturas/leite_condensado.png"
+  },
+  {
+    "nome": "granola",
+    "categoria": "complementos",
+    "textura": "complementos/granola.png"
+  },
+  {
+    "nome": "leite em po",
+    "categoria": "complementos",
+    "textura": "complementos/leite_em_po.png"
+  },
+  {
+    "nome": "pacoca",
+    "categoria": "complementos",
+    "textura": "complementos/pacoca.png"
+  },
+  {
+    "nome": "granulado chocolate",
+    "categoria": "complementos",
+    "textura": "complementos/granulado_chocolate.png"
+  },
+  {
+    "nome": "granulado colorido",
+    "categoria": "complementos",
+    "textura": "complementos/granulado_colorido.png"
+  },
+  {
+    "nome": "farinha lactea",
+    "categoria": "complementos",
+    "textura": "complementos/farinha_lactea.png"
+  },
+  {
+    "nome": "chocoball",
+    "categoria": "complementos",
+    "textura": "complementos/chocoball.png"
+  },
+  {
+    "nome": "amendoim",
+    "categoria": "complementos",
+    "textura": "complementos/amendoim.png"
+  },
+  {
+    "nome": "castanha",
+    "categoria": "complementos",
+    "textura": "complementos/castanha.png"
+  },
+  {
+    "nome": "confete",
+    "categoria": "complementos",
+    "textura": "complementos/confete.png"
+  },
+  {
+    "nome": "biscoito",
+    "categoria": "complementos",
+    "textura": "complementos/biscoito.png"
+  },
+  {
+    "nome": "flocos arroz",
+    "categoria": "complementos",
+    "textura": "complementos/flocos_arroz.png"
+  },
+  {
+    "nome": "oreo tradicional",
+    "categoria": "oreo_biscoitos",
+    "textura": "oreo_biscoitos/oreo_tradicional.png"
+  },
+  {
+    "nome": "oreo golden",
+    "categoria": "oreo_biscoitos",
+    "textura": "oreo_biscoitos/oreo_golden.png"
+  },
+  {
+    "nome": "oreo morango",
+    "categoria": "oreo_biscoitos",
+    "textura": "oreo_biscoitos/oreo_morango.png"
+  },
+  {
+    "nome": "oreo chocolate",
+    "categoria": "oreo_biscoitos",
+    "textura": "oreo_biscoitos/oreo_chocolate.png"
+  },
+  {
+    "nome": "oreo milkshake",
+    "categoria": "oreo_biscoitos",
+    "textura": "oreo_biscoitos/oreo_milkshake.png"
+  },
+  {
+    "nome": "mini oreo",
+    "categoria": "oreo_biscoitos",
+    "textura": "oreo_biscoitos/mini_oreo.png"
+  },
+  {
+    "nome": "negresco tradicional",
+    "categoria": "oreo_biscoitos",
+    "textura": "oreo_biscoitos/negresco_tradicional.png"
+  },
+  {
+    "nome": "negresco eclipse",
+    "categoria": "oreo_biscoitos",
+    "textura": "oreo_biscoitos/negresco_eclipse.png"
+  },
+  {
+    "nome": "negresco morango",
+    "categoria": "oreo_biscoitos",
+    "textura": "oreo_biscoitos/negresco_morango.png"
+  },
+  {
+    "nome": "escureto richester",
+    "categoria": "oreo_biscoitos",
+    "textura": "oreo_biscoitos/escureto_richester.png"
+  },
+  {
+    "nome": "bauducco choco biscuit ao leite",
+    "categoria": "oreo_biscoitos",
+    "textura": "oreo_biscoitos/bauducco_choco_biscuit_ao_leite.png"
+  },
+  {
+    "nome": "bauducco choco biscuit meio amargo",
+    "categoria": "oreo_biscoitos",
+    "textura": "oreo_biscoitos/bauducco_choco_biscuit_meio_amargo.png"
+  },
+  {
+    "nome": "piraque maltado black",
+    "categoria": "oreo_biscoitos",
+    "textura": "oreo_biscoitos/piraque_maltado_black.png"
+  },
+  {
+    "nome": "kitkat tradicional",
+    "categoria": "wafer",
+    "textura": "wafer/kitkat_tradicional.png"
+  },
+  {
+    "nome": "kitkat white",
+    "categoria": "wafer",
+    "textura": "wafer/kitkat_white.png"
+  },
+  {
+    "nome": "kitkat dark",
+    "categoria": "wafer",
+    "textura": "wafer/kitkat_dark.png"
+  },
+  {
+    "nome": "kitkat morango",
+    "categoria": "wafer",
+    "textura": "wafer/kitkat_morango.png"
+  },
+  {
+    "nome": "kitkat caramelo",
+    "categoria": "wafer",
+    "textura": "wafer/kitkat_caramelo.png"
+  },
+  {
+    "nome": "kitkat maracuja",
+    "categoria": "wafer",
+    "textura": "wafer/kitkat_maracuja.png"
+  },
+  {
+    "nome": "kitkat cappuccino",
+    "categoria": "wafer",
+    "textura": "wafer/kitkat_cappuccino.png"
+  },
+  {
+    "nome": "kitkat chunky",
+    "categoria": "wafer",
+    "textura": "wafer/kitkat_chunky.png"
+  },
+  {
+    "nome": "bis tradicional",
+    "categoria": "wafer",
+    "textura": "wafer/bis_tradicional.png"
+  },
+  {
+    "nome": "bis branco",
+    "categoria": "wafer",
+    "textura": "wafer/bis_branco.png"
+  },
+  {
+    "nome": "bis oreo",
+    "categoria": "wafer",
+    "textura": "wafer/bis_oreo.png"
+  },
+  {
+    "nome": "bis xtra",
+    "categoria": "wafer",
+    "textura": "wafer/bis_xtra.png"
+  },
+  {
+    "nome": "trento chocolate",
+    "categoria": "wafer",
+    "textura": "wafer/trento_chocolate.png"
+  },
+  {
+    "nome": "trento branco",
+    "categoria": "wafer",
+    "textura": "wafer/trento_branco.png"
+  },
+  {
+    "nome": "trento avela",
+    "categoria": "wafer",
+    "textura": "wafer/trento_avela.png"
+  },
+  {
+    "nome": "trento morango",
+    "categoria": "wafer",
+    "textura": "wafer/trento_morango.png"
+  },
+  {
+    "nome": "trento cheesecake",
+    "categoria": "wafer",
+    "textura": "wafer/trento_cheesecake.png"
+  },
+  {
+    "nome": "trento mousse maracuja",
+    "categoria": "wafer",
+    "textura": "wafer/trento_mousse_maracuja.png"
+  },
+  {
+    "nome": "trento torta de maca",
+    "categoria": "wafer",
+    "textura": "wafer/trento_torta_de_maca.png"
+  },
+  {
+    "nome": "trento allegro",
+    "categoria": "wafer",
+    "textura": "wafer/trento_allegro.png"
+  },
+  {
+    "nome": "trento massimo",
+    "categoria": "wafer",
+    "textura": "wafer/trento_massimo.png"
+  },
+  {
+    "nome": "hersheys mais ao leite",
+    "categoria": "wafer",
+    "textura": "wafer/hersheys_mais_ao_leite.png"
+  },
+  {
+    "nome": "hersheys mais branco",
+    "categoria": "wafer",
+    "textura": "wafer/hersheys_mais_branco.png"
+  },
+  {
+    "nome": "hersheys mais cookies and creme",
+    "categoria": "wafer",
+    "textura": "wafer/hersheys_mais_cookies_and_creme.png"
+  },
+  {
+    "nome": "bauducco roll chocolate",
+    "categoria": "wafer",
+    "textura": "wafer/bauducco_roll_chocolate.png"
+  },
+  {
+    "nome": "bauducco roll morango",
+    "categoria": "wafer",
+    "textura": "wafer/bauducco_roll_morango.png"
+  },
+  {
+    "nome": "bauducco roll avela",
+    "categoria": "wafer",
+    "textura": "wafer/bauducco_roll_avela.png"
+  },
+  {
+    "nome": "bauducco roll brigadeiro",
+    "categoria": "wafer",
+    "textura": "wafer/bauducco_roll_brigadeiro.png"
+  },
+  {
+    "nome": "piraque goiabinha",
+    "categoria": "wafer",
+    "textura": "wafer/piraque_goiabinha.png"
+  },
+  {
+    "nome": "piraque maltado",
+    "categoria": "wafer",
+    "textura": "wafer/piraque_maltado.png"
+  },
+  {
+    "nome": "piraque roladinho chocolate",
+    "categoria": "wafer",
+    "textura": "wafer/piraque_roladinho_chocolate.png"
+  },
+  {
+    "nome": "snickers tradicional",
+    "categoria": "barras",
+    "textura": "barras/snickers_tradicional.png"
+  },
+  {
+    "nome": "snickers branco",
+    "categoria": "barras",
+    "textura": "barras/snickers_branco.png"
+  },
+  {
+    "nome": "snickers maracuja",
+    "categoria": "barras",
+    "textura": "barras/snickers_maracuja.png"
+  },
+  {
+    "nome": "snickers pe de moleque",
+    "categoria": "barras",
+    "textura": "barras/snickers_pe_de_moleque.png"
+  },
+  {
+    "nome": "twix",
+    "categoria": "barras",
+    "textura": "barras/twix.png"
+  },
+  {
+    "nome": "charge",
+    "categoria": "barras",
+    "textura": "barras/charge.png"
+  },
+  {
+    "nome": "crunch",
+    "categoria": "barras",
+    "textura": "barras/crunch.png"
+  },
+  {
+    "nome": "suflair tradicional",
+    "categoria": "barras",
+    "textura": "barras/suflair_tradicional.png"
+  },
+  {
+    "nome": "suflair duo",
+    "categoria": "barras",
+    "textura": "barras/suflair_duo.png"
+  },
+  {
+    "nome": "galak",
+    "categoria": "barras",
+    "textura": "barras/galak.png"
+  },
+  {
+    "nome": "laka oreo",
+    "categoria": "barras",
+    "textura": "barras/laka_oreo.png"
+  },
+  {
+    "nome": "diamante negro",
+    "categoria": "barras",
+    "textura": "barras/diamante_negro.png"
+  },
+  {
+    "nome": "alpino",
+    "categoria": "barras",
+    "textura": "barras/alpino.png"
+  },
+  {
+    "nome": "chokito",
+    "categoria": "barras",
+    "textura": "barras/chokito.png"
+  },
+  {
+    "nome": "prestigio",
+    "categoria": "barras",
+    "textura": "barras/prestigio.png"
+  },
+  {
+    "nome": "sensacao",
+    "categoria": "barras",
+    "textura": "barras/sensacao.png"
+  },
+  {
+    "nome": "caribe",
+    "categoria": "barras",
+    "textura": "barras/caribe.png"
+  },
+  {
+    "nome": "lollo",
+    "categoria": "barras",
+    "textura": "barras/lollo.png"
+  },
+  {
+    "nome": "baton ao leite",
+    "categoria": "barras",
+    "textura": "barras/baton_ao_leite.png"
+  },
+  {
+    "nome": "baton branco",
+    "categoria": "barras",
+    "textura": "barras/baton_branco.png"
+  },
+  {
+    "nome": "baton duo",
+    "categoria": "barras",
+    "textura": "barras/baton_duo.png"
+  },
+  {
+    "nome": "stikadinho",
+    "categoria": "barras",
+    "textura": "barras/stikadinho.png"
+  },
+  {
+    "nome": "talento avela",
+    "categoria": "barras",
+    "textura": "barras/talento_avela.png"
+  },
+  {
+    "nome": "talento castanha do para",
+    "categoria": "barras",
+    "textura": "barras/talento_castanha_do_para.png"
+  },
+  {
+    "nome": "talento doce de leite",
+    "categoria": "barras",
+    "textura": "barras/talento_doce_de_leite.png"
+  },
+  {
+    "nome": "talento frutas vermelhas",
+    "categoria": "barras",
+    "textura": "barras/talento_frutas_vermelhas.png"
+  },
+  {
+    "nome": "kinder bueno",
+    "categoria": "barras",
+    "textura": "barras/kinder_bueno.png"
+  },
+  {
+    "nome": "kinder bueno white",
+    "categoria": "barras",
+    "textura": "barras/kinder_bueno_white.png"
+  },
+  {
+    "nome": "kinder chocolate",
+    "categoria": "barras",
+    "textura": "barras/kinder_chocolate.png"
+  },
+  {
+    "nome": "nutella b ready",
+    "categoria": "barras",
+    "textura": "barras/nutella_b_ready.png"
+  },
+  {
+    "nome": "toblerone",
+    "categoria": "barras",
+    "textura": "barras/toblerone.png"
+  },
+  {
+    "nome": "ouro branco",
+    "categoria": "bombons",
+    "textura": "bombons/ouro_branco.png"
+  },
+  {
+    "nome": "sonho de valsa",
+    "categoria": "bombons",
+    "textura": "bombons/sonho_de_valsa.png"
+  },
+  {
+    "nome": "serenata de amor",
+    "categoria": "bombons",
+    "textura": "bombons/serenata_de_amor.png"
+  },
+  {
+    "nome": "ferrero rocher",
+    "categoria": "bombons",
+    "textura": "bombons/ferrero_rocher.png"
+  },
+  {
+    "nome": "raffaello",
+    "categoria": "bombons",
+    "textura": "bombons/raffaello.png"
+  },
+  {
+    "nome": "bombom cereja",
+    "categoria": "bombons",
+    "textura": "bombons/bombom_cereja.png"
+  },
+  {
+    "nome": "bombom licor",
+    "categoria": "bombons",
+    "textura": "bombons/bombom_licor.png"
+  },
+  {
+    "nome": "mon cheri",
+    "categoria": "bombons",
+    "textura": "bombons/mon_cheri.png"
+  },
+  {
+    "nome": "trufa brigadeiro",
+    "categoria": "bombons",
+    "textura": "bombons/trufa_brigadeiro.png"
+  },
+  {
+    "nome": "trufa maracuja",
+    "categoria": "bombons",
+    "textura": "bombons/trufa_maracuja.png"
+  },
+  {
+    "nome": "trufa morango",
+    "categoria": "bombons",
+    "textura": "bombons/trufa_morango.png"
+  },
+  {
+    "nome": "trufa ninho",
+    "categoria": "bombons",
+    "textura": "bombons/trufa_ninho.png"
+  },
+  {
+    "nome": "trufa tradicional",
+    "categoria": "bombons",
+    "textura": "bombons/trufa_tradicional.png"
+  },
+  {
+    "nome": "tubete chocolate",
+    "categoria": "outros",
+    "textura": "outros/tubete_chocolate.png"
+  },
+  {
+    "nome": "tubete baunilha",
+    "categoria": "outros",
+    "textura": "outros/tubete_baunilha.png"
+  },
+  {
+    "nome": "tubete morango",
+    "categoria": "outros",
+    "textura": "outros/tubete_morango.png"
+  },
+  {
+    "nome": "biju simples",
+    "categoria": "outros",
+    "textura": "outros/biju_simples.png"
+  },
+  {
+    "nome": "biju recheado",
+    "categoria": "outros",
+    "textura": "outros/biju_recheado.png"
+  },
+  {
+    "nome": "canudinho wafer chocolate",
+    "categoria": "outros",
+    "textura": "outros/canudinho_wafer_chocolate.png"
+  },
+  {
+    "nome": "casquinha sorvete",
+    "categoria": "outros",
+    "textura": "outros/casquinha_sorvete.png"
+  },
+  {
+    "nome": "cestinha sorvete",
+    "categoria": "outros",
+    "textura": "outros/cestinha_sorvete.png"
+  },
+  {
+    "nome": "cookie americano",
+    "categoria": "outros",
+    "textura": "outros/cookie_americano.png"
+  },
+  {
+    "nome": "cookie duplo chocolate",
+    "categoria": "outros",
+    "textura": "outros/cookie_duplo_chocolate.png"
+  },
+  {
+    "nome": "cookie red velvet",
+    "categoria": "outros",
+    "textura": "outros/cookie_red_velvet.png"
+  },
+  {
+    "nome": "brownie",
+    "categoria": "outros",
+    "textura": "outros/brownie.png"
+  }
+]

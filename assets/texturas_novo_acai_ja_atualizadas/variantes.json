@@ -1,0 +1,1067 @@
+[
+  {
+    "nome": "oreo tradicional",
+    "variante": "inteiro",
+    "arquivo": "oreo_biscoitos/variantes/oreo_tradicional_inteiro.png"
+  },
+  {
+    "nome": "oreo tradicional",
+    "variante": "pedaços",
+    "arquivo": "oreo_biscoitos/variantes/oreo_tradicional_pedaços.png"
+  },
+  {
+    "nome": "oreo tradicional",
+    "variante": "farelo",
+    "arquivo": "oreo_biscoitos/variantes/oreo_tradicional_farelo.png"
+  },
+  {
+    "nome": "oreo golden",
+    "variante": "inteiro",
+    "arquivo": "oreo_biscoitos/variantes/oreo_golden_inteiro.png"
+  },
+  {
+    "nome": "oreo golden",
+    "variante": "pedaços",
+    "arquivo": "oreo_biscoitos/variantes/oreo_golden_pedaços.png"
+  },
+  {
+    "nome": "oreo golden",
+    "variante": "farelo",
+    "arquivo": "oreo_biscoitos/variantes/oreo_golden_farelo.png"
+  },
+  {
+    "nome": "oreo morango",
+    "variante": "inteiro",
+    "arquivo": "oreo_biscoitos/variantes/oreo_morango_inteiro.png"
+  },
+  {
+    "nome": "oreo morango",
+    "variante": "pedaços",
+    "arquivo": "oreo_biscoitos/variantes/oreo_morango_pedaços.png"
+  },
+  {
+    "nome": "oreo morango",
+    "variante": "farelo",
+    "arquivo": "oreo_biscoitos/variantes/oreo_morango_farelo.png"
+  },
+  {
+    "nome": "oreo chocolate",
+    "variante": "inteiro",
+    "arquivo": "oreo_biscoitos/variantes/oreo_chocolate_inteiro.png"
+  },
+  {
+    "nome": "oreo chocolate",
+    "variante": "pedaços",
+    "arquivo": "oreo_biscoitos/variantes/oreo_chocolate_pedaços.png"
+  },
+  {
+    "nome": "oreo chocolate",
+    "variante": "farelo",
+    "arquivo": "oreo_biscoitos/variantes/oreo_chocolate_farelo.png"
+  },
+  {
+    "nome": "oreo milkshake",
+    "variante": "inteiro",
+    "arquivo": "oreo_biscoitos/variantes/oreo_milkshake_inteiro.png"
+  },
+  {
+    "nome": "oreo milkshake",
+    "variante": "pedaços",
+    "arquivo": "oreo_biscoitos/variantes/oreo_milkshake_pedaços.png"
+  },
+  {
+    "nome": "oreo milkshake",
+    "variante": "farelo",
+    "arquivo": "oreo_biscoitos/variantes/oreo_milkshake_farelo.png"
+  },
+  {
+    "nome": "mini oreo",
+    "variante": "inteiro",
+    "arquivo": "oreo_biscoitos/variantes/mini_oreo_inteiro.png"
+  },
+  {
+    "nome": "mini oreo",
+    "variante": "pedaços",
+    "arquivo": "oreo_biscoitos/variantes/mini_oreo_pedaços.png"
+  },
+  {
+    "nome": "mini oreo",
+    "variante": "farelo",
+    "arquivo": "oreo_biscoitos/variantes/mini_oreo_farelo.png"
+  },
+  {
+    "nome": "negresco tradicional",
+    "variante": "inteiro",
+    "arquivo": "oreo_biscoitos/variantes/negresco_tradicional_inteiro.png"
+  },
+  {
+    "nome": "negresco tradicional",
+    "variante": "pedaços",
+    "arquivo": "oreo_biscoitos/variantes/negresco_tradicional_pedaços.png"
+  },
+  {
+    "nome": "negresco tradicional",
+    "variante": "farelo",
+    "arquivo": "oreo_biscoitos/variantes/negresco_tradicional_farelo.png"
+  },
+  {
+    "nome": "negresco eclipse",
+    "variante": "inteiro",
+    "arquivo": "oreo_biscoitos/variantes/negresco_eclipse_inteiro.png"
+  },
+  {
+    "nome": "negresco eclipse",
+    "variante": "pedaços",
+    "arquivo": "oreo_biscoitos/variantes/negresco_eclipse_pedaços.png"
+  },
+  {
+    "nome": "negresco eclipse",
+    "variante": "farelo",
+    "arquivo": "oreo_biscoitos/variantes/negresco_eclipse_farelo.png"
+  },
+  {
+    "nome": "negresco morango",
+    "variante": "inteiro",
+    "arquivo": "oreo_biscoitos/variantes/negresco_morango_inteiro.png"
+  },
+  {
+    "nome": "negresco morango",
+    "variante": "pedaços",
+    "arquivo": "oreo_biscoitos/variantes/negresco_morango_pedaços.png"
+  },
+  {
+    "nome": "negresco morango",
+    "variante": "farelo",
+    "arquivo": "oreo_biscoitos/variantes/negresco_morango_farelo.png"
+  },
+  {
+    "nome": "escureto richester",
+    "variante": "inteiro",
+    "arquivo": "oreo_biscoitos/variantes/escureto_richester_inteiro.png"
+  },
+  {
+    "nome": "escureto richester",
+    "variante": "pedaços",
+    "arquivo": "oreo_biscoitos/variantes/escureto_richester_pedaços.png"
+  },
+  {
+    "nome": "escureto richester",
+    "variante": "farelo",
+    "arquivo": "oreo_biscoitos/variantes/escureto_richester_farelo.png"
+  },
+  {
+    "nome": "bauducco choco biscuit ao leite",
+    "variante": "inteiro",
+    "arquivo": "oreo_biscoitos/variantes/bauducco_choco_biscuit_ao_leite_inteiro.png"
+  },
+  {
+    "nome": "bauducco choco biscuit ao leite",
+    "variante": "pedaços",
+    "arquivo": "oreo_biscoitos/variantes/bauducco_choco_biscuit_ao_leite_pedaços.png"
+  },
+  {
+    "nome": "bauducco choco biscuit ao leite",
+    "variante": "farelo",
+    "arquivo": "oreo_biscoitos/variantes/bauducco_choco_biscuit_ao_leite_farelo.png"
+  },
+  {
+    "nome": "bauducco choco biscuit meio amargo",
+    "variante": "inteiro",
+    "arquivo": "oreo_biscoitos/variantes/bauducco_choco_biscuit_meio_amargo_inteiro.png"
+  },
+  {
+    "nome": "bauducco choco biscuit meio amargo",
+    "variante": "pedaços",
+    "arquivo": "oreo_biscoitos/variantes/bauducco_choco_biscuit_meio_amargo_pedaços.png"
+  },
+  {
+    "nome": "bauducco choco biscuit meio amargo",
+    "variante": "farelo",
+    "arquivo": "oreo_biscoitos/variantes/bauducco_choco_biscuit_meio_amargo_farelo.png"
+  },
+  {
+    "nome": "piraque maltado black",
+    "variante": "inteiro",
+    "arquivo": "oreo_biscoitos/variantes/piraque_maltado_black_inteiro.png"
+  },
+  {
+    "nome": "piraque maltado black",
+    "variante": "pedaços",
+    "arquivo": "oreo_biscoitos/variantes/piraque_maltado_black_pedaços.png"
+  },
+  {
+    "nome": "piraque maltado black",
+    "variante": "farelo",
+    "arquivo": "oreo_biscoitos/variantes/piraque_maltado_black_farelo.png"
+  },
+  {
+    "nome": "kitkat tradicional",
+    "variante": "pedaços",
+    "arquivo": "wafer/variantes/kitkat_tradicional_pedaços.png"
+  },
+  {
+    "nome": "kitkat tradicional",
+    "variante": "farelo",
+    "arquivo": "wafer/variantes/kitkat_tradicional_farelo.png"
+  },
+  {
+    "nome": "kitkat white",
+    "variante": "pedaços",
+    "arquivo": "wafer/variantes/kitkat_white_pedaços.png"
+  },
+  {
+    "nome": "kitkat white",
+    "variante": "farelo",
+    "arquivo": "wafer/variantes/kitkat_white_farelo.png"
+  },
+  {
+    "nome": "kitkat dark",
+    "variante": "pedaços",
+    "arquivo": "wafer/variantes/kitkat_dark_pedaços.png"
+  },
+  {
+    "nome": "kitkat dark",
+    "variante": "farelo",
+    "arquivo": "wafer/variantes/kitkat_dark_farelo.png"
+  },
+  {
+    "nome": "kitkat morango",
+    "variante": "pedaços",
+    "arquivo": "wafer/variantes/kitkat_morango_pedaços.png"
+  },
+  {
+    "nome": "kitkat morango",
+    "variante": "farelo",
+    "arquivo": "wafer/variantes/kitkat_morango_farelo.png"
+  },
+  {
+    "nome": "kitkat caramelo",
+    "variante": "pedaços",
+    "arquivo": "wafer/variantes/kitkat_caramelo_pedaços.png"
+  },
+  {
+    "nome": "kitkat caramelo",
+    "variante": "farelo",
+    "arquivo": "wafer/variantes/kitkat_caramelo_farelo.png"
+  },
+  {
+    "nome": "kitkat maracuja",
+    "variante": "pedaços",
+    "arquivo": "wafer/variantes/kitkat_maracuja_pedaços.png"
+  },
+  {
+    "nome": "kitkat maracuja",
+    "variante": "farelo",
+    "arquivo": "wafer/variantes/kitkat_maracuja_farelo.png"
+  },
+  {
+    "nome": "kitkat cappuccino",
+    "variante": "pedaços",
+    "arquivo": "wafer/variantes/kitkat_cappuccino_pedaços.png"
+  },
+  {
+    "nome": "kitkat cappuccino",
+    "variante": "farelo",
+    "arquivo": "wafer/variantes/kitkat_cappuccino_farelo.png"
+  },
+  {
+    "nome": "kitkat chunky",
+    "variante": "pedaços",
+    "arquivo": "wafer/variantes/kitkat_chunky_pedaços.png"
+  },
+  {
+    "nome": "kitkat chunky",
+    "variante": "farelo",
+    "arquivo": "wafer/variantes/kitkat_chunky_farelo.png"
+  },
+  {
+    "nome": "bis tradicional",
+    "variante": "pedaços",
+    "arquivo": "wafer/variantes/bis_tradicional_pedaços.png"
+  },
+  {
+    "nome": "bis tradicional",
+    "variante": "farelo",
+    "arquivo": "wafer/variantes/bis_tradicional_farelo.png"
+  },
+  {
+    "nome": "bis branco",
+    "variante": "pedaços",
+    "arquivo": "wafer/variantes/bis_branco_pedaços.png"
+  },
+  {
+    "nome": "bis branco",
+    "variante": "farelo",
+    "arquivo": "wafer/variantes/bis_branco_farelo.png"
+  },
+  {
+    "nome": "bis oreo",
+    "variante": "pedaços",
+    "arquivo": "wafer/variantes/bis_oreo_pedaços.png"
+  },
+  {
+    "nome": "bis oreo",
+    "variante": "farelo",
+    "arquivo": "wafer/variantes/bis_oreo_farelo.png"
+  },
+  {
+    "nome": "bis xtra",
+    "variante": "pedaços",
+    "arquivo": "wafer/variantes/bis_xtra_pedaços.png"
+  },
+  {
+    "nome": "bis xtra",
+    "variante": "farelo",
+    "arquivo": "wafer/variantes/bis_xtra_farelo.png"
+  },
+  {
+    "nome": "trento chocolate",
+    "variante": "pedaços",
+    "arquivo": "wafer/variantes/trento_chocolate_pedaços.png"
+  },
+  {
+    "nome": "trento chocolate",
+    "variante": "farelo",
+    "arquivo": "wafer/variantes/trento_chocolate_farelo.png"
+  },
+  {
+    "nome": "trento branco",
+    "variante": "pedaços",
+    "arquivo": "wafer/variantes/trento_branco_pedaços.png"
+  },
+  {
+    "nome": "trento branco",
+    "variante": "farelo",
+    "arquivo": "wafer/variantes/trento_branco_farelo.png"
+  },
+  {
+    "nome": "trento avela",
+    "variante": "pedaços",
+    "arquivo": "wafer/variantes/trento_avela_pedaços.png"
+  },
+  {
+    "nome": "trento avela",
+    "variante": "farelo",
+    "arquivo": "wafer/variantes/trento_avela_farelo.png"
+  },
+  {
+    "nome": "trento morango",
+    "variante": "pedaços",
+    "arquivo": "wafer/variantes/trento_morango_pedaços.png"
+  },
+  {
+    "nome": "trento morango",
+    "variante": "farelo",
+    "arquivo": "wafer/variantes/trento_morango_farelo.png"
+  },
+  {
+    "nome": "trento cheesecake",
+    "variante": "pedaços",
+    "arquivo": "wafer/variantes/trento_cheesecake_pedaços.png"
+  },
+  {
+    "nome": "trento cheesecake",
+    "variante": "farelo",
+    "arquivo": "wafer/variantes/trento_cheesecake_farelo.png"
+  },
+  {
+    "nome": "trento mousse maracuja",
+    "variante": "pedaços",
+    "arquivo": "wafer/variantes/trento_mousse_maracuja_pedaços.png"
+  },
+  {
+    "nome": "trento mousse maracuja",
+    "variante": "farelo",
+    "arquivo": "wafer/variantes/trento_mousse_maracuja_farelo.png"
+  },
+  {
+    "nome": "trento torta de maca",
+    "variante": "pedaços",
+    "arquivo": "wafer/variantes/trento_torta_de_maca_pedaços.png"
+  },
+  {
+    "nome": "trento torta de maca",
+    "variante": "farelo",
+    "arquivo": "wafer/variantes/trento_torta_de_maca_farelo.png"
+  },
+  {
+    "nome": "trento allegro",
+    "variante": "pedaços",
+    "arquivo": "wafer/variantes/trento_allegro_pedaços.png"
+  },
+  {
+    "nome": "trento allegro",
+    "variante": "farelo",
+    "arquivo": "wafer/variantes/trento_allegro_farelo.png"
+  },
+  {
+    "nome": "trento massimo",
+    "variante": "pedaços",
+    "arquivo": "wafer/variantes/trento_massimo_pedaços.png"
+  },
+  {
+    "nome": "trento massimo",
+    "variante": "farelo",
+    "arquivo": "wafer/variantes/trento_massimo_farelo.png"
+  },
+  {
+    "nome": "hersheys mais ao leite",
+    "variante": "pedaços",
+    "arquivo": "wafer/variantes/hersheys_mais_ao_leite_pedaços.png"
+  },
+  {
+    "nome": "hersheys mais ao leite",
+    "variante": "farelo",
+    "arquivo": "wafer/variantes/hersheys_mais_ao_leite_farelo.png"
+  },
+  {
+    "nome": "hersheys mais branco",
+    "variante": "pedaços",
+    "arquivo": "wafer/variantes/hersheys_mais_branco_pedaços.png"
+  },
+  {
+    "nome": "hersheys mais branco",
+    "variante": "farelo",
+    "arquivo": "wafer/variantes/hersheys_mais_branco_farelo.png"
+  },
+  {
+    "nome": "hersheys mais cookies and creme",
+    "variante": "pedaços",
+    "arquivo": "wafer/variantes/hersheys_mais_cookies_and_creme_pedaços.png"
+  },
+  {
+    "nome": "hersheys mais cookies and creme",
+    "variante": "farelo",
+    "arquivo": "wafer/variantes/hersheys_mais_cookies_and_creme_farelo.png"
+  },
+  {
+    "nome": "bauducco roll chocolate",
+    "variante": "pedaços",
+    "arquivo": "wafer/variantes/bauducco_roll_chocolate_pedaços.png"
+  },
+  {
+    "nome": "bauducco roll chocolate",
+    "variante": "farelo",
+    "arquivo": "wafer/variantes/bauducco_roll_chocolate_farelo.png"
+  },
+  {
+    "nome": "bauducco roll morango",
+    "variante": "pedaços",
+    "arquivo": "wafer/variantes/bauducco_roll_morango_pedaços.png"
+  },
+  {
+    "nome": "bauducco roll morango",
+    "variante": "farelo",
+    "arquivo": "wafer/variantes/bauducco_roll_morango_farelo.png"
+  },
+  {
+    "nome": "bauducco roll avela",
+    "variante": "pedaços",
+    "arquivo": "wafer/variantes/bauducco_roll_avela_pedaços.png"
+  },
+  {
+    "nome": "bauducco roll avela",
+    "variante": "farelo",
+    "arquivo": "wafer/variantes/bauducco_roll_avela_farelo.png"
+  },
+  {
+    "nome": "bauducco roll brigadeiro",
+    "variante": "pedaços",
+    "arquivo": "wafer/variantes/bauducco_roll_brigadeiro_pedaços.png"
+  },
+  {
+    "nome": "bauducco roll brigadeiro",
+    "variante": "farelo",
+    "arquivo": "wafer/variantes/bauducco_roll_brigadeiro_farelo.png"
+  },
+  {
+    "nome": "piraque goiabinha",
+    "variante": "pedaços",
+    "arquivo": "wafer/variantes/piraque_goiabinha_pedaços.png"
+  },
+  {
+    "nome": "piraque goiabinha",
+    "variante": "farelo",
+    "arquivo": "wafer/variantes/piraque_goiabinha_farelo.png"
+  },
+  {
+    "nome": "piraque maltado",
+    "variante": "pedaços",
+    "arquivo": "wafer/variantes/piraque_maltado_pedaços.png"
+  },
+  {
+    "nome": "piraque maltado",
+    "variante": "farelo",
+    "arquivo": "wafer/variantes/piraque_maltado_farelo.png"
+  },
+  {
+    "nome": "piraque roladinho chocolate",
+    "variante": "pedaços",
+    "arquivo": "wafer/variantes/piraque_roladinho_chocolate_pedaços.png"
+  },
+  {
+    "nome": "piraque roladinho chocolate",
+    "variante": "farelo",
+    "arquivo": "wafer/variantes/piraque_roladinho_chocolate_farelo.png"
+  },
+  {
+    "nome": "snickers tradicional",
+    "variante": "pedaços",
+    "arquivo": "barras/variantes/snickers_tradicional_pedaços.png"
+  },
+  {
+    "nome": "snickers tradicional",
+    "variante": "farelo",
+    "arquivo": "barras/variantes/snickers_tradicional_farelo.png"
+  },
+  {
+    "nome": "snickers branco",
+    "variante": "pedaços",
+    "arquivo": "barras/variantes/snickers_branco_pedaços.png"
+  },
+  {
+    "nome": "snickers branco",
+    "variante": "farelo",
+    "arquivo": "barras/variantes/snickers_branco_farelo.png"
+  },
+  {
+    "nome": "snickers maracuja",
+    "variante": "pedaços",
+    "arquivo": "barras/variantes/snickers_maracuja_pedaços.png"
+  },
+  {
+    "nome": "snickers maracuja",
+    "variante": "farelo",
+    "arquivo": "barras/variantes/snickers_maracuja_farelo.png"
+  },
+  {
+    "nome": "snickers pe de moleque",
+    "variante": "pedaços",
+    "arquivo": "barras/variantes/snickers_pe_de_moleque_pedaços.png"
+  },
+  {
+    "nome": "snickers pe de moleque",
+    "variante": "farelo",
+    "arquivo": "barras/variantes/snickers_pe_de_moleque_farelo.png"
+  },
+  {
+    "nome": "twix",
+    "variante": "pedaços",
+    "arquivo": "barras/variantes/twix_pedaços.png"
+  },
+  {
+    "nome": "twix",
+    "variante": "farelo",
+    "arquivo": "barras/variantes/twix_farelo.png"
+  },
+  {
+    "nome": "charge",
+    "variante": "pedaços",
+    "arquivo": "barras/variantes/charge_pedaços.png"
+  },
+  {
+    "nome": "charge",
+    "variante": "farelo",
+    "arquivo": "barras/variantes/charge_farelo.png"
+  },
+  {
+    "nome": "crunch",
+    "variante": "pedaços",
+    "arquivo": "barras/variantes/crunch_pedaços.png"
+  },
+  {
+    "nome": "crunch",
+    "variante": "farelo",
+    "arquivo": "barras/variantes/crunch_farelo.png"
+  },
+  {
+    "nome": "suflair tradicional",
+    "variante": "pedaços",
+    "arquivo": "barras/variantes/suflair_tradicional_pedaços.png"
+  },
+  {
+    "nome": "suflair tradicional",
+    "variante": "farelo",
+    "arquivo": "barras/variantes/suflair_tradicional_farelo.png"
+  },
+  {
+    "nome": "suflair duo",
+    "variante": "pedaços",
+    "arquivo": "barras/variantes/suflair_duo_pedaços.png"
+  },
+  {
+    "nome": "suflair duo",
+    "variante": "farelo",
+    "arquivo": "barras/variantes/suflair_duo_farelo.png"
+  },
+  {
+    "nome": "galak",
+    "variante": "pedaços",
+    "arquivo": "barras/variantes/galak_pedaços.png"
+  },
+  {
+    "nome": "galak",
+    "variante": "farelo",
+    "arquivo": "barras/variantes/galak_farelo.png"
+  },
+  {
+    "nome": "laka oreo",
+    "variante": "pedaços",
+    "arquivo": "barras/variantes/laka_oreo_pedaços.png"
+  },
+  {
+    "nome": "laka oreo",
+    "variante": "farelo",
+    "arquivo": "barras/variantes/laka_oreo_farelo.png"
+  },
+  {
+    "nome": "diamante negro",
+    "variante": "pedaços",
+    "arquivo": "barras/variantes/diamante_negro_pedaços.png"
+  },
+  {
+    "nome": "diamante negro",
+    "variante": "farelo",
+    "arquivo": "barras/variantes/diamante_negro_farelo.png"
+  },
+  {
+    "nome": "alpino",
+    "variante": "pedaços",
+    "arquivo": "barras/variantes/alpino_pedaços.png"
+  },
+  {
+    "nome": "alpino",
+    "variante": "farelo",
+    "arquivo": "barras/variantes/alpino_farelo.png"
+  },
+  {
+    "nome": "chokito",
+    "variante": "pedaços",
+    "arquivo": "barras/variantes/chokito_pedaços.png"
+  },
+  {
+    "nome": "chokito",
+    "variante": "farelo",
+    "arquivo": "barras/variantes/chokito_farelo.png"
+  },
+  {
+    "nome": "prestigio",
+    "variante": "pedaços",
+    "arquivo": "barras/variantes/prestigio_pedaços.png"
+  },
+  {
+    "nome": "prestigio",
+    "variante": "farelo",
+    "arquivo": "barras/variantes/prestigio_farelo.png"
+  },
+  {
+    "nome": "sensacao",
+    "variante": "pedaços",
+    "arquivo": "barras/variantes/sensacao_pedaços.png"
+  },
+  {
+    "nome": "sensacao",
+    "variante": "farelo",
+    "arquivo": "barras/variantes/sensacao_farelo.png"
+  },
+  {
+    "nome": "caribe",
+    "variante": "pedaços",
+    "arquivo": "barras/variantes/caribe_pedaços.png"
+  },
+  {
+    "nome": "caribe",
+    "variante": "farelo",
+    "arquivo": "barras/variantes/caribe_farelo.png"
+  },
+  {
+    "nome": "lollo",
+    "variante": "pedaços",
+    "arquivo": "barras/variantes/lollo_pedaços.png"
+  },
+  {
+    "nome": "lollo",
+    "variante": "farelo",
+    "arquivo": "barras/variantes/lollo_farelo.png"
+  },
+  {
+    "nome": "baton ao leite",
+    "variante": "pedaços",
+    "arquivo": "barras/variantes/baton_ao_leite_pedaços.png"
+  },
+  {
+    "nome": "baton ao leite",
+    "variante": "farelo",
+    "arquivo": "barras/variantes/baton_ao_leite_farelo.png"
+  },
+  {
+    "nome": "baton branco",
+    "variante": "pedaços",
+    "arquivo": "barras/variantes/baton_branco_pedaços.png"
+  },
+  {
+    "nome": "baton branco",
+    "variante": "farelo",
+    "arquivo": "barras/variantes/baton_branco_farelo.png"
+  },
+  {
+    "nome": "baton duo",
+    "variante": "pedaços",
+    "arquivo": "barras/variantes/baton_duo_pedaços.png"
+  },
+  {
+    "nome": "baton duo",
+    "variante": "farelo",
+    "arquivo": "barras/variantes/baton_duo_farelo.png"
+  },
+  {
+    "nome": "stikadinho",
+    "variante": "pedaços",
+    "arquivo": "barras/variantes/stikadinho_pedaços.png"
+  },
+  {
+    "nome": "stikadinho",
+    "variante": "farelo",
+    "arquivo": "barras/variantes/stikadinho_farelo.png"
+  },
+  {
+    "nome": "talento avela",
+    "variante": "pedaços",
+    "arquivo": "barras/variantes/talento_avela_pedaços.png"
+  },
+  {
+    "nome": "talento avela",
+    "variante": "farelo",
+    "arquivo": "barras/variantes/talento_avela_farelo.png"
+  },
+  {
+    "nome": "talento castanha do para",
+    "variante": "pedaços",
+    "arquivo": "barras/variantes/talento_castanha_do_para_pedaços.png"
+  },
+  {
+    "nome": "talento castanha do para",
+    "variante": "farelo",
+    "arquivo": "barras/variantes/talento_castanha_do_para_farelo.png"
+  },
+  {
+    "nome": "talento doce de leite",
+    "variante": "pedaços",
+    "arquivo": "barras/variantes/talento_doce_de_leite_pedaços.png"
+  },
+  {
+    "nome": "talento doce de leite",
+    "variante": "farelo",
+    "arquivo": "barras/variantes/talento_doce_de_leite_farelo.png"
+  },
+  {
+    "nome": "talento frutas vermelhas",
+    "variante": "pedaços",
+    "arquivo": "barras/variantes/talento_frutas_vermelhas_pedaços.png"
+  },
+  {
+    "nome": "talento frutas vermelhas",
+    "variante": "farelo",
+    "arquivo": "barras/variantes/talento_frutas_vermelhas_farelo.png"
+  },
+  {
+    "nome": "kinder bueno",
+    "variante": "pedaços",
+    "arquivo": "barras/variantes/kinder_bueno_pedaços.png"
+  },
+  {
+    "nome": "kinder bueno",
+    "variante": "farelo",
+    "arquivo": "barras/variantes/kinder_bueno_farelo.png"
+  },
+  {
+    "nome": "kinder bueno white",
+    "variante": "pedaços",
+    "arquivo": "barras/variantes/kinder_bueno_white_pedaços.png"
+  },
+  {
+    "nome": "kinder bueno white",
+    "variante": "farelo",
+    "arquivo": "barras/variantes/kinder_bueno_white_farelo.png"
+  },
+  {
+    "nome": "kinder chocolate",
+    "variante": "pedaços",
+    "arquivo": "barras/variantes/kinder_chocolate_pedaços.png"
+  },
+  {
+    "nome": "kinder chocolate",
+    "variante": "farelo",
+    "arquivo": "barras/variantes/kinder_chocolate_farelo.png"
+  },
+  {
+    "nome": "nutella b ready",
+    "variante": "pedaços",
+    "arquivo": "barras/variantes/nutella_b_ready_pedaços.png"
+  },
+  {
+    "nome": "nutella b ready",
+    "variante": "farelo",
+    "arquivo": "barras/variantes/nutella_b_ready_farelo.png"
+  },
+  {
+    "nome": "toblerone",
+    "variante": "pedaços",
+    "arquivo": "barras/variantes/toblerone_pedaços.png"
+  },
+  {
+    "nome": "toblerone",
+    "variante": "farelo",
+    "arquivo": "barras/variantes/toblerone_farelo.png"
+  },
+  {
+    "nome": "ouro branco",
+    "variante": "pedaços",
+    "arquivo": "bombons/variantes/ouro_branco_pedaços.png"
+  },
+  {
+    "nome": "ouro branco",
+    "variante": "farelo",
+    "arquivo": "bombons/variantes/ouro_branco_farelo.png"
+  },
+  {
+    "nome": "sonho de valsa",
+    "variante": "pedaços",
+    "arquivo": "bombons/variantes/sonho_de_valsa_pedaços.png"
+  },
+  {
+    "nome": "sonho de valsa",
+    "variante": "farelo",
+    "arquivo": "bombons/variantes/sonho_de_valsa_farelo.png"
+  },
+  {
+    "nome": "serenata de amor",
+    "variante": "pedaços",
+    "arquivo": "bombons/variantes/serenata_de_amor_pedaços.png"
+  },
+  {
+    "nome": "serenata de amor",
+    "variante": "farelo",
+    "arquivo": "bombons/variantes/serenata_de_amor_farelo.png"
+  },
+  {
+    "nome": "ferrero rocher",
+    "variante": "pedaços",
+    "arquivo": "bombons/variantes/ferrero_rocher_pedaços.png"
+  },
+  {
+    "nome": "ferrero rocher",
+    "variante": "farelo",
+    "arquivo": "bombons/variantes/ferrero_rocher_farelo.png"
+  },
+  {
+    "nome": "raffaello",
+    "variante": "pedaços",
+    "arquivo": "bombons/variantes/raffaello_pedaços.png"
+  },
+  {
+    "nome": "raffaello",
+    "variante": "farelo",
+    "arquivo": "bombons/variantes/raffaello_farelo.png"
+  },
+  {
+    "nome": "bombom cereja",
+    "variante": "pedaços",
+    "arquivo": "bombons/variantes/bombom_cereja_pedaços.png"
+  },
+  {
+    "nome": "bombom cereja",
+    "variante": "farelo",
+    "arquivo": "bombons/variantes/bombom_cereja_farelo.png"
+  },
+  {
+    "nome": "bombom licor",
+    "variante": "pedaços",
+    "arquivo": "bombons/variantes/bombom_licor_pedaços.png"
+  },
+  {
+    "nome": "bombom licor",
+    "variante": "farelo",
+    "arquivo": "bombons/variantes/bombom_licor_farelo.png"
+  },
+  {
+    "nome": "mon cheri",
+    "variante": "pedaços",
+    "arquivo": "bombons/variantes/mon_cheri_pedaços.png"
+  },
+  {
+    "nome": "mon cheri",
+    "variante": "farelo",
+    "arquivo": "bombons/variantes/mon_cheri_farelo.png"
+  },
+  {
+    "nome": "trufa brigadeiro",
+    "variante": "pedaços",
+    "arquivo": "bombons/variantes/trufa_brigadeiro_pedaços.png"
+  },
+  {
+    "nome": "trufa brigadeiro",
+    "variante": "farelo",
+    "arquivo": "bombons/variantes/trufa_brigadeiro_farelo.png"
+  },
+  {
+    "nome": "trufa maracuja",
+    "variante": "pedaços",
+    "arquivo": "bombons/variantes/trufa_maracuja_pedaços.png"
+  },
+  {
+    "nome": "trufa maracuja",
+    "variante": "farelo",
+    "arquivo": "bombons/variantes/trufa_maracuja_farelo.png"
+  },
+  {
+    "nome": "trufa morango",
+    "variante": "pedaços",
+    "arquivo": "bombons/variantes/trufa_morango_pedaços.png"
+  },
+  {
+    "nome": "trufa morango",
+    "variante": "farelo",
+    "arquivo": "bombons/variantes/trufa_morango_farelo.png"
+  },
+  {
+    "nome": "trufa ninho",
+    "variante": "pedaços",
+    "arquivo": "bombons/variantes/trufa_ninho_pedaços.png"
+  },
+  {
+    "nome": "trufa ninho",
+    "variante": "farelo",
+    "arquivo": "bombons/variantes/trufa_ninho_farelo.png"
+  },
+  {
+    "nome": "trufa tradicional",
+    "variante": "pedaços",
+    "arquivo": "bombons/variantes/trufa_tradicional_pedaços.png"
+  },
+  {
+    "nome": "trufa tradicional",
+    "variante": "farelo",
+    "arquivo": "bombons/variantes/trufa_tradicional_farelo.png"
+  },
+  {
+    "nome": "tubete chocolate",
+    "variante": "pedaços",
+    "arquivo": "outros/variantes/tubete_chocolate_pedaços.png"
+  },
+  {
+    "nome": "tubete chocolate",
+    "variante": "farelo",
+    "arquivo": "outros/variantes/tubete_chocolate_farelo.png"
+  },
+  {
+    "nome": "tubete baunilha",
+    "variante": "pedaços",
+    "arquivo": "outros/variantes/tubete_baunilha_pedaços.png"
+  },
+  {
+    "nome": "tubete baunilha",
+    "variante": "farelo",
+    "arquivo": "outros/variantes/tubete_baunilha_farelo.png"
+  },
+  {
+    "nome": "tubete morango",
+    "variante": "pedaços",
+    "arquivo": "outros/variantes/tubete_morango_pedaços.png"
+  },
+  {
+    "nome": "tubete morango",
+    "variante": "farelo",
+    "arquivo": "outros/variantes/tubete_morango_farelo.png"
+  },
+  {
+    "nome": "biju simples",
+    "variante": "pedaços",
+    "arquivo": "outros/variantes/biju_simples_pedaços.png"
+  },
+  {
+    "nome": "biju simples",
+    "variante": "farelo",
+    "arquivo": "outros/variantes/biju_simples_farelo.png"
+  },
+  {
+    "nome": "biju recheado",
+    "variante": "pedaços",
+    "arquivo": "outros/variantes/biju_recheado_pedaços.png"
+  },
+  {
+    "nome": "biju recheado",
+    "variante": "farelo",
+    "arquivo": "outros/variantes/biju_recheado_farelo.png"
+  },
+  {
+    "nome": "canudinho wafer chocolate",
+    "variante": "pedaços",
+    "arquivo": "outros/variantes/canudinho_wafer_chocolate_pedaços.png"
+  },
+  {
+    "nome": "canudinho wafer chocolate",
+    "variante": "farelo",
+    "arquivo": "outros/variantes/canudinho_wafer_chocolate_farelo.png"
+  },
+  {
+    "nome": "casquinha sorvete",
+    "variante": "pedaços",
+    "arquivo": "outros/variantes/casquinha_sorvete_pedaços.png"
+  },
+  {
+    "nome": "casquinha sorvete",
+    "variante": "farelo",
+    "arquivo": "outros/variantes/casquinha_sorvete_farelo.png"
+  },
+  {
+    "nome": "cestinha sorvete",
+    "variante": "pedaços",
+    "arquivo": "outros/variantes/cestinha_sorvete_pedaços.png"
+  },
+  {
+    "nome": "cestinha sorvete",
+    "variante": "farelo",
+    "arquivo": "outros/variantes/cestinha_sorvete_farelo.png"
+  },
+  {
+    "nome": "cookie americano",
+    "variante": "pedaços",
+    "arquivo": "outros/variantes/cookie_americano_pedaços.png"
+  },
+  {
+    "nome": "cookie americano",
+    "variante": "farelo",
+    "arquivo": "outros/variantes/cookie_americano_farelo.png"
+  },
+  {
+    "nome": "cookie duplo chocolate",
+    "variante": "pedaços",
+    "arquivo": "outros/variantes/cookie_duplo_chocolate_pedaços.png"
+  },
+  {
+    "nome": "cookie duplo chocolate",
+    "variante": "farelo",
+    "arquivo": "outros/variantes/cookie_duplo_chocolate_farelo.png"
+  },
+  {
+    "nome": "cookie red velvet",
+    "variante": "pedaços",
+    "arquivo": "outros/variantes/cookie_red_velvet_pedaços.png"
+  },
+  {
+    "nome": "cookie red velvet",
+    "variante": "farelo",
+    "arquivo": "outros/variantes/cookie_red_velvet_farelo.png"
+  },
+  {
+    "nome": "brownie",
+    "variante": "pedaços",
+    "arquivo": "outros/variantes/brownie_pedaços.png"
+  },
+  {
+    "nome": "brownie",
+    "variante": "farelo",
+    "arquivo": "outros/variantes/brownie_farelo.png"
+  }
+]

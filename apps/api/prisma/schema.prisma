@@ -1,0 +1,1999 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model admin_records {
+  id               String            @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  admin_user_id    String            @db.Uuid
+  store_id         String?           @db.Uuid
+  courier_id       String?           @db.Uuid
+  record_type      admin_record_type @default(other)
+  title            String
+  description      String?
+  decision         String?
+  metadata         Json              @default("{}")
+  created_at       DateTime          @default(now()) @db.Timestamptz(6)
+  users            users             @relation(fields: [admin_user_id], references: [id], onUpdate: NoAction)
+  courier_profiles courier_profiles? @relation(fields: [courier_id], references: [id], onUpdate: NoAction)
+  stores           stores?           @relation(fields: [store_id], references: [id], onUpdate: NoAction)
+
+  @@index([admin_user_id, created_at(sort: Desc)], map: "admin_records_admin_idx")
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+model audit_logs {
+  id            String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  actor_user_id String?  @db.Uuid
+  store_id      String?  @db.Uuid
+  action        String
+  entity_type   String?
+  entity_id     String?  @db.Uuid
+  ip_address    String?  @db.Inet
+  user_agent    String?
+  before_data   Json?
+  after_data    Json?
+  metadata      Json     @default("{}")
+  result        String   @default("success")
+  reason        String?
+  created_at    DateTime @default(now()) @db.Timestamptz(6)
+  users         users?   @relation(fields: [actor_user_id], references: [id], onUpdate: NoAction)
+  stores        stores?  @relation(fields: [store_id], references: [id], onUpdate: NoAction)
+
+  @@index([entity_type, entity_id, created_at(sort: Desc)], map: "audit_logs_entity_idx")
+  @@index([result, created_at(sort: Desc)], map: "audit_logs_result_created_idx")
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+model campaigns {
+  id          String        @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  store_id    String?       @db.Uuid
+  name        String
+  description String?
+  type        campaign_type @default(promotion)
+  starts_at   DateTime?     @db.Timestamptz(6)
+  ends_at     DateTime?     @db.Timestamptz(6)
+  is_active   Boolean       @default(true)
+  metadata    Json          @default("{}")
+  created_at  DateTime      @default(now()) @db.Timestamptz(6)
+  updated_at  DateTime      @default(now()) @db.Timestamptz(6)
+  stores      stores?       @relation(fields: [store_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
+  coupons     coupons[]
+
+  @@unique([id, store_id], map: "campaigns_id_store_unique")
+  @@index([store_id, is_active, starts_at, ends_at], map: "campaigns_store_idx")
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+model cart_item_customizations {
+  id                      String                 @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  cart_item_id            String                 @db.Uuid
+  store_id                String                 @db.Uuid
+  customization_group_id  String?                @db.Uuid
+  customization_option_id String?                @db.Uuid
+  ingredient_id           String?                @db.Uuid
+  group_name              String
+  option_name             String
+  quantity                Int                    @default(1)
+  unit_price_delta_cents  BigInt                 @default(0)
+  created_at              DateTime               @default(now()) @db.Timestamptz(6)
+  customization_groups    customization_groups?  @relation(fields: [customization_group_id, store_id], references: [id, store_id], onUpdate: NoAction, map: "cart_item_customizations_group_same_store_fk")
+  ingredients             ingredients?           @relation(fields: [ingredient_id, store_id], references: [id, store_id], onUpdate: NoAction, map: "cart_item_customizations_ingredient_same_store_fk")
+  cart_items              cart_items             @relation(fields: [cart_item_id, store_id], references: [id, store_id], onDelete: Cascade, onUpdate: NoAction, map: "cart_item_customizations_item_same_store_fk")
+  customization_options   customization_options? @relation(fields: [customization_option_id, store_id], references: [id, store_id], onUpdate: NoAction, map: "cart_item_customizations_option_same_store_fk")
+  stores                  stores                 @relation(fields: [store_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
+
+  @@index([cart_item_id], map: "cart_item_customizations_item_idx")
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+model cart_items {
+  id                       String                     @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  cart_id                  String                     @db.Uuid
+  store_id                 String                     @db.Uuid
+  product_id               String                     @db.Uuid
+  product_size_id          String?                    @db.Uuid
+  product_variant_id       String?                    @db.Uuid
+  quantity                 Int                        @default(1)
+  unit_price_cents         BigInt
+  notes                    String?
+  created_at               DateTime                   @default(now()) @db.Timestamptz(6)
+  updated_at               DateTime                   @default(now()) @db.Timestamptz(6)
+  cart_item_customizations cart_item_customizations[]
+  carts                    carts                      @relation(fields: [cart_id, store_id], references: [id, store_id], onDelete: Cascade, onUpdate: NoAction, map: "cart_items_cart_same_store_fk")
+  products                 products                   @relation(fields: [product_id, store_id], references: [id, store_id], onUpdate: NoAction, map: "cart_items_product_same_store_fk")
+  product_sizes            product_sizes?             @relation(fields: [product_size_id, store_id], references: [id, store_id], onUpdate: NoAction, map: "cart_items_size_same_store_fk")
+  stores                   stores                     @relation(fields: [store_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
+  product_variants         product_variants?          @relation(fields: [product_variant_id, store_id], references: [id, store_id], onUpdate: NoAction, map: "cart_items_variant_same_store_fk")
+
+  @@unique([id, store_id], map: "cart_items_id_store_unique")
+  @@index([cart_id], map: "cart_items_cart_idx")
+}
+
+model carts {
+  id                  String              @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  customer_id         String              @db.Uuid
+  store_id            String              @db.Uuid
+  status              cart_status         @default(active)
+  fulfillment_type    fulfillment_type    @default(delivery)
+  customer_address_id String?             @db.Uuid
+  coupon_id           String?             @db.Uuid
+  notes               String?
+  expires_at          DateTime?           @db.Timestamptz(6)
+  created_at          DateTime            @default(now()) @db.Timestamptz(6)
+  updated_at          DateTime            @default(now()) @db.Timestamptz(6)
+  cart_items          cart_items[]
+  coupons             coupons?            @relation(fields: [coupon_id, store_id], references: [id, store_id], onUpdate: NoAction, map: "carts_coupon_same_store_fk")
+  customer_addresses  customer_addresses? @relation(fields: [customer_address_id], references: [id], onUpdate: NoAction)
+  users               users               @relation(fields: [customer_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
+  stores              stores              @relation(fields: [store_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
+
+  @@unique([id, store_id], map: "carts_id_store_unique")
+  @@index([store_id, status, updated_at(sort: Desc)], map: "carts_store_status_idx")
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+model consents {
+  id               String       @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  user_id          String       @db.Uuid
+  type             consent_type
+  document_version String
+  granted          Boolean
+  granted_at       DateTime?    @db.Timestamptz(6)
+  revoked_at       DateTime?    @db.Timestamptz(6)
+  ip_address       String?      @db.Inet
+  user_agent       String?
+  created_at       DateTime     @default(now()) @db.Timestamptz(6)
+  users            users        @relation(fields: [user_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
+
+  @@index([user_id, type, created_at(sort: Desc)], map: "consents_user_id_type_idx")
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+model coupon_uses {
+  id             String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  coupon_id      String   @db.Uuid
+  store_id       String   @db.Uuid
+  customer_id    String   @db.Uuid
+  order_id       String   @unique(map: "coupon_uses_order_unique") @db.Uuid
+  discount_cents BigInt
+  used_at        DateTime @default(now()) @db.Timestamptz(6)
+  created_at     DateTime @default(now()) @db.Timestamptz(6)
+  coupons        coupons  @relation(fields: [coupon_id, store_id], references: [id, store_id], onUpdate: NoAction, map: "coupon_uses_coupon_same_store_fk")
+  users          users    @relation(fields: [customer_id], references: [id], onUpdate: NoAction)
+  orders         orders   @relation(fields: [order_id, store_id], references: [id, store_id], onUpdate: NoAction, map: "coupon_uses_order_same_store_fk")
+  stores         stores   @relation(fields: [store_id], references: [id], onUpdate: NoAction)
+
+  @@unique([order_id, store_id], map: "coupon_uses_order_store_unique")
+  @@index([coupon_id, used_at(sort: Desc)], map: "coupon_uses_coupon_idx")
+  @@index([customer_id, coupon_id], map: "coupon_uses_customer_idx")
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+model coupons {
+  id                    String        @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  store_id              String        @db.Uuid
+  campaign_id           String?       @db.Uuid
+  code                  String
+  description           String?
+  discount_type         discount_type
+  discount_value        BigInt
+  min_order_cents       BigInt        @default(0)
+  max_discount_cents    BigInt?
+  max_uses              Int?
+  max_uses_per_customer Int?
+  starts_at             DateTime?     @db.Timestamptz(6)
+  expires_at            DateTime?     @db.Timestamptz(6)
+  is_active             Boolean       @default(true)
+  created_at            DateTime      @default(now()) @db.Timestamptz(6)
+  updated_at            DateTime      @default(now()) @db.Timestamptz(6)
+  deleted_at            DateTime?     @db.Timestamptz(6)
+  carts                 carts[]
+  coupon_uses           coupon_uses[]
+  campaigns             campaigns?    @relation(fields: [campaign_id, store_id], references: [id, store_id], onUpdate: NoAction, map: "coupons_campaign_same_store_fk")
+  stores                stores        @relation(fields: [store_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
+  orders                orders[]
+
+  @@unique([id, store_id], map: "coupons_id_store_unique")
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+model courier_approval_history {
+  id                            String                         @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  courier_id                    String?                        @db.Uuid
+  registration_request_id       String?                        @db.Uuid
+  from_status                   courier_status?
+  to_status                     courier_status
+  changed_by_user_id            String?                        @db.Uuid
+  action                        String?
+  reason                        String?
+  metadata                      Json                           @default("{}")
+  created_at                    DateTime                       @default(now()) @db.Timestamptz(6)
+  users                         users?                         @relation(fields: [changed_by_user_id], references: [id], onUpdate: NoAction)
+  courier_profiles              courier_profiles?              @relation(fields: [courier_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
+  courier_registration_requests courier_registration_requests? @relation(fields: [registration_request_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
+
+  @@index([courier_id, created_at(sort: Desc)], map: "courier_approval_history_courier_idx")
+  @@index([registration_request_id, created_at(sort: Desc)], map: "courier_approval_history_request_idx")
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+model courier_documents {
+  id                            String                         @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  courier_id                    String?                        @db.Uuid
+  registration_request_id       String?                        @db.Uuid
+  type                          courier_document_type
+  storage_key                   String                         @unique
+  file_name                     String
+  mime_type                     String
+  size_bytes                    BigInt?
+  sha256                        String?
+  uploaded_at                   DateTime                       @default(now()) @db.Timestamptz(6)
+  verified_at                   DateTime?                      @db.Timestamptz(6)
+  verified_by_user_id           String?                        @db.Uuid
+  expires_at                    DateTime?                      @db.Timestamptz(6)
+  retention_until               DateTime?                      @db.Timestamptz(6)
+  deleted_at                    DateTime?                      @db.Timestamptz(6)
+  created_at                    DateTime                       @default(now()) @db.Timestamptz(6)
+  updated_at                    DateTime                       @default(now()) @db.Timestamptz(6)
+  courier_profiles              courier_profiles?              @relation(fields: [courier_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
+  courier_registration_requests courier_registration_requests? @relation(fields: [registration_request_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
+  users                         users?                         @relation(fields: [verified_by_user_id], references: [id], onUpdate: NoAction)
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+model courier_locations {
+  id               String                   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  courier_id       String                   @db.Uuid
+  delivery_id      String                   @db.Uuid
+  store_id         String                   @db.Uuid
+  location         Unsupported("geography")
+  accuracy_meters  Decimal?                 @db.Decimal(8, 2)
+  heading          Decimal?                 @db.Decimal(5, 2)
+  speed_mps        Decimal?                 @db.Decimal(6, 2)
+  recorded_at      DateTime                 @default(now()) @db.Timestamptz(6)
+  expires_at       DateTime                 @default(dbgenerated("(now() + '30 days'::interval)")) @db.Timestamptz(6)
+  created_at       DateTime                 @default(now()) @db.Timestamptz(6)
+  courier_profiles courier_profiles         @relation(fields: [courier_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
+  deliveries       deliveries               @relation(fields: [delivery_id, store_id], references: [id, store_id], onDelete: Cascade, onUpdate: NoAction, map: "courier_locations_delivery_same_store_fk")
+  stores           stores                   @relation(fields: [store_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
+
+  @@index([courier_id, recorded_at(sort: Desc)], map: "courier_locations_courier_recorded_idx")
+  @@index([delivery_id, recorded_at(sort: Desc)], map: "courier_locations_delivery_recorded_idx")
+  @@index([expires_at])
+  @@index([location], map: "courier_locations_location_gist_idx", type: Gist)
+}
+
+model courier_payout_info {
+  id                     String           @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  courier_id             String           @db.Uuid
+  method                 payout_method
+  provider               String?
+  provider_recipient_id  String?
+  holder_name            String
+  holder_document_masked String?
+  pix_key_masked         String?
+  bank_name              String?
+  bank_agency_masked     String?
+  bank_account_masked    String?
+  status                 payout_status    @default(pending)
+  is_default             Boolean          @default(false)
+  created_at             DateTime         @default(now()) @db.Timestamptz(6)
+  updated_at             DateTime         @default(now()) @db.Timestamptz(6)
+  courier_profiles       courier_profiles @relation(fields: [courier_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
+
+  @@index([courier_id], map: "courier_payout_info_courier_idx")
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+model courier_profiles {
+  id                                                String                          @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  user_id                                           String                          @unique @db.Uuid
+  cpf                                               String?
+  cnh_number                                        String?
+  cnh_category                                      String?
+  cnh_valid_until                                   DateTime?                       @db.Date
+  whatsapp                                          String?
+  birth_date                                        DateTime?                       @db.Date
+  address                                           Json?
+  work_mode                                         String                          @default("platform")
+  motofrete_compliance                              Json                            @default("{}")
+  status                                            courier_status                  @default(pending)
+  is_available                                      Boolean                         @default(false)
+  is_online                                         Boolean                         @default(false)
+  last_seen_at                                      DateTime?                       @db.Timestamptz(6)
+  approved_at                                       DateTime?                       @db.Timestamptz(6)
+  approved_by_user_id                               String?                         @db.Uuid
+  rejection_reason                                  String?
+  correction_notes                                  String?
+  created_at                                        DateTime                        @default(now()) @db.Timestamptz(6)
+  updated_at                                        DateTime                        @default(now()) @db.Timestamptz(6)
+  deleted_at                                        DateTime?                       @db.Timestamptz(6)
+  admin_records                                     admin_records[]
+  courier_approval_history                          courier_approval_history[]
+  courier_documents                                 courier_documents[]
+  courier_locations                                 courier_locations[]
+  courier_payout_info                               courier_payout_info[]
+  users_courier_profiles_approved_by_user_idTousers users?                          @relation("courier_profiles_approved_by_user_idTousers", fields: [approved_by_user_id], references: [id], onUpdate: NoAction)
+  users_courier_profiles_user_idTousers             users                           @relation("courier_profiles_user_idTousers", fields: [user_id], references: [id], onUpdate: NoAction)
+  courier_registration_requests                     courier_registration_requests[]
+  courier_vehicles                                  courier_vehicles[]
+  deliveries                                        deliveries[]
+  delivery_assignments                              delivery_assignments[]
+  delivery_offers                                   delivery_offers[]
+  payment_recipients                                payment_recipients[]
+  reviews                                           reviews[]
+  store_couriers                                    store_couriers[]
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+model courier_registration_requests {
+  id                                                             String                      @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  applicant_user_id                                              String                      @db.Uuid
+  full_name                                                      String
+  phone                                                          String?
+  whatsapp                                                       String?
+  birth_date                                                     DateTime?                   @db.Date
+  cpf                                                            String?
+  cnh_number                                                     String?
+  cnh_category                                                   String?
+  cnh_valid_until                                                DateTime?                   @db.Date
+  work_mode                                                      String                      @default("platform")
+  status                                                         registration_request_status @default(pending)
+  reviewed_by_user_id                                            String?                     @db.Uuid
+  reviewed_at                                                    DateTime?                   @db.Timestamptz(6)
+  rejection_reason                                               String?
+  resulting_courier_id                                           String?                     @db.Uuid
+  created_at                                                     DateTime                    @default(now()) @db.Timestamptz(6)
+  updated_at                                                     DateTime                    @default(now()) @db.Timestamptz(6)
+  courier_approval_history                                       courier_approval_history[]
+  courier_documents                                              courier_documents[]
+  users_courier_registration_requests_applicant_user_idTousers   users                       @relation("courier_registration_requests_applicant_user_idTousers", fields: [applicant_user_id], references: [id], onUpdate: NoAction)
+  courier_profiles                                               courier_profiles?           @relation(fields: [resulting_courier_id], references: [id], onUpdate: NoAction)
+  users_courier_registration_requests_reviewed_by_user_idTousers users?                      @relation("courier_registration_requests_reviewed_by_user_idTousers", fields: [reviewed_by_user_id], references: [id], onUpdate: NoAction)
+
+  @@index([applicant_user_id, created_at(sort: Desc)], map: "courier_registration_requests_applicant_idx")
+  @@index([status, created_at], map: "courier_registration_requests_status_idx")
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+model courier_vehicles {
+  id               String               @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  courier_id       String               @db.Uuid
+  type             courier_vehicle_type
+  brand            String?
+  model            String?
+  plate            String?
+  year             Int?                 @db.SmallInt
+  is_active        Boolean              @default(true)
+  created_at       DateTime             @default(now()) @db.Timestamptz(6)
+  updated_at       DateTime             @default(now()) @db.Timestamptz(6)
+  courier_profiles courier_profiles     @relation(fields: [courier_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
+
+  @@index([courier_id], map: "courier_vehicles_courier_idx")
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+model customer_addresses {
+  id              String                    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  customer_id     String                    @db.Uuid
+  label           String?
+  recipient_name  String
+  phone           String?
+  postal_code     String
+  street          String
+  number          String
+  complement      String?
+  neighborhood    String
+  city            String
+  state           String                    @db.Char(2)
+  country         String                    @default("BR") @db.Char(2)
+  reference_point String?
+  location        Unsupported("geography")?
+  is_default      Boolean                   @default(false)
+  is_favorite     Boolean                   @default(false)
+  created_at      DateTime                  @default(now()) @db.Timestamptz(6)
+  updated_at      DateTime                  @default(now()) @db.Timestamptz(6)
+  deleted_at      DateTime?                 @db.Timestamptz(6)
+  carts           carts[]
+  users           users                     @relation(fields: [customer_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
+  orders          orders[]
+
+  @@index([location], map: "customer_addresses_location_gist_idx", type: Gist)
+}
+
+model customer_favorite_products {
+  customer_id String   @db.Uuid
+  store_id    String   @db.Uuid
+  product_id  String   @db.Uuid
+  created_at  DateTime @default(now()) @db.Timestamptz(6)
+  users       users    @relation(fields: [customer_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
+  products    products @relation(fields: [product_id, store_id], references: [id, store_id], onDelete: Cascade, onUpdate: NoAction, map: "customer_favorite_products_product_same_store_fk")
+  stores      stores   @relation(fields: [store_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
+
+  @@id([customer_id, product_id])
+  @@index([store_id], map: "customer_favorite_products_store_idx")
+}
+
+model customer_favorite_stores {
+  customer_id String   @db.Uuid
+  store_id    String   @db.Uuid
+  created_at  DateTime @default(now()) @db.Timestamptz(6)
+  users       users    @relation(fields: [customer_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
+  stores      stores   @relation(fields: [store_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
+
+  @@id([customer_id, store_id])
+  @@index([store_id])
+}
+
+model customer_preferences {
+  user_id                        String          @id @db.Uuid
+  preferred_payment_method       payment_method?
+  language                       String          @default("pt-BR")
+  receive_email_notifications    Boolean         @default(true)
+  receive_push_notifications     Boolean         @default(true)
+  receive_whatsapp_notifications Boolean         @default(false)
+  dietary_preferences            String?
+  created_at                     DateTime        @default(now()) @db.Timestamptz(6)
+  updated_at                     DateTime        @default(now()) @db.Timestamptz(6)
+  users                          users           @relation(fields: [user_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
+}
+
+model customer_profiles {
+  user_id    String    @id @db.Uuid
+  birth_date DateTime? @db.Date
+  notes      String?
+  created_at DateTime  @default(now()) @db.Timestamptz(6)
+  updated_at DateTime  @default(now()) @db.Timestamptz(6)
+  users      users     @relation(fields: [user_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+model customization_groups {
+  id                                String                              @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  store_id                          String                              @db.Uuid
+  step_id                           String                              @db.Uuid
+  name                              String
+  slug                              String
+  description                       String?
+  selection_type                    selection_type                      @default(multiple)
+  min_selections                    Int                                 @default(0)
+  max_selections                    Int?
+  is_required                       Boolean                             @default(false)
+  allow_quantity                    Boolean                             @default(false)
+  min_quantity_per_option           Int                                 @default(1) @db.SmallInt
+  max_quantity_per_option           Int                                 @default(1) @db.SmallInt
+  sort_order                        Int                                 @default(0)
+  is_active                         Boolean                             @default(true)
+  created_at                        DateTime                            @default(now()) @db.Timestamptz(6)
+  updated_at                        DateTime                            @default(now()) @db.Timestamptz(6)
+  cart_item_customizations          cart_item_customizations[]
+  customization_steps               customization_steps                 @relation(fields: [step_id, store_id], references: [id, store_id], onUpdate: NoAction, map: "customization_groups_step_same_store_fk")
+  stores                            stores                              @relation(fields: [store_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
+  customization_options             customization_options[]
+  order_item_customizations         order_item_customizations[]
+  product_customization_groups      product_customization_groups[]
+  product_size_customization_limits product_size_customization_limits[]
+
+  @@unique([id, store_id], map: "customization_groups_id_store_unique")
+  @@unique([store_id, slug], map: "customization_groups_store_slug_unique")
+  @@index([store_id, step_id, sort_order], map: "customization_groups_store_step_idx")
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+model customization_options {
+  id                        String                      @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  store_id                  String                      @db.Uuid
+  group_id                  String                      @db.Uuid
+  ingredient_id             String?                     @db.Uuid
+  name                      String
+  description               String?
+  image_url                 String?
+  price_delta_cents         BigInt                      @default(0)
+  portion_ml                Int?
+  max_quantity              Int                         @default(1) @db.SmallInt
+  is_default                Boolean                     @default(false)
+  is_active                 Boolean                     @default(true)
+  sort_order                Int                         @default(0)
+  created_at                DateTime                    @default(now()) @db.Timestamptz(6)
+  updated_at                DateTime                    @default(now()) @db.Timestamptz(6)
+  cart_item_customizations  cart_item_customizations[]
+  customization_groups      customization_groups        @relation(fields: [group_id, store_id], references: [id, store_id], onDelete: Cascade, onUpdate: NoAction, map: "customization_options_group_same_store_fk")
+  ingredients               ingredients?                @relation(fields: [ingredient_id, store_id], references: [id, store_id], onUpdate: NoAction, map: "customization_options_ingredient_same_store_fk")
+  stores                    stores                      @relation(fields: [store_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
+  order_item_customizations order_item_customizations[]
+
+  @@unique([group_id, name], map: "customization_options_group_name_unique")
+  @@unique([id, store_id], map: "customization_options_id_store_unique")
+  @@index([group_id, sort_order], map: "customization_options_group_idx")
+  @@index([store_id, ingredient_id], map: "customization_options_ingredient_idx")
+}
+
+model customization_steps {
+  id                   String                 @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  store_id             String                 @db.Uuid
+  name                 String
+  description          String?
+  sort_order           Int                    @default(0)
+  is_active            Boolean                @default(true)
+  created_at           DateTime               @default(now()) @db.Timestamptz(6)
+  updated_at           DateTime               @default(now()) @db.Timestamptz(6)
+  customization_groups customization_groups[]
+  stores               stores                 @relation(fields: [store_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
+
+  @@unique([id, store_id], map: "customization_steps_id_store_unique")
+  @@unique([store_id, name], map: "customization_steps_store_name_unique")
+  @@index([store_id, sort_order], map: "customization_steps_store_idx")
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+model data_requests {
+  id                                             String              @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  user_id                                        String              @db.Uuid
+  type                                           data_request_type
+  status                                         data_request_status @default(pending)
+  description                                    String?
+  response_notes                                 String?
+  requested_at                                   DateTime            @default(now()) @db.Timestamptz(6)
+  resolved_at                                    DateTime?           @db.Timestamptz(6)
+  resolved_by_user_id                            String?             @db.Uuid
+  created_at                                     DateTime            @default(now()) @db.Timestamptz(6)
+  updated_at                                     DateTime            @default(now()) @db.Timestamptz(6)
+  users_data_requests_resolved_by_user_idTousers users?              @relation("data_requests_resolved_by_user_idTousers", fields: [resolved_by_user_id], references: [id], onUpdate: NoAction)
+  users_data_requests_user_idTousers             users               @relation("data_requests_user_idTousers", fields: [user_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
+
+  @@index([status, requested_at], map: "data_requests_status_idx")
+  @@index([user_id, created_at(sort: Desc)], map: "data_requests_user_id_idx")
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+model deliveries {
+  id                         String                    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  order_id                   String                    @unique @db.Uuid
+  store_id                   String                    @db.Uuid
+  courier_id                 String?                   @db.Uuid
+  status                     delivery_status           @default(pending_assignment)
+  pickup_location            Unsupported("geography")?
+  dropoff_location           Unsupported("geography")?
+  distance_meters            Int?
+  estimated_duration_seconds Int?
+  delivery_fee_cents         BigInt                    @default(0)
+  courier_amount_cents       BigInt                    @default(0)
+  accepted_at                DateTime?                 @db.Timestamptz(6)
+  picked_up_at               DateTime?                 @db.Timestamptz(6)
+  delivered_at               DateTime?                 @db.Timestamptz(6)
+  cancelled_at               DateTime?                 @db.Timestamptz(6)
+  cancellation_reason        String?
+  created_at                 DateTime                  @default(now()) @db.Timestamptz(6)
+  updated_at                 DateTime                  @default(now()) @db.Timestamptz(6)
+  courier_locations          courier_locations[]
+  courier_profiles           courier_profiles?         @relation(fields: [courier_id], references: [id], onUpdate: NoAction)
+  orders                     orders                    @relation(fields: [order_id, store_id], references: [id, store_id], onUpdate: NoAction, map: "deliveries_order_same_store_fk")
+  stores                     stores                    @relation(fields: [store_id], references: [id], onUpdate: NoAction)
+  delivery_assignments       delivery_assignments[]
+  delivery_offers            delivery_offers[]
+  delivery_status_history    delivery_status_history[]
+
+  @@unique([id, store_id], map: "deliveries_id_store_unique")
+  @@unique([order_id, store_id], map: "deliveries_order_store_unique")
+  @@index([dropoff_location], map: "deliveries_dropoff_gist_idx", type: Gist)
+  @@index([pickup_location], map: "deliveries_pickup_gist_idx", type: Gist)
+  @@index([store_id, status, created_at(sort: Desc)], map: "deliveries_store_status_idx")
+}
+
+model delivery_assignments {
+  id                  String                     @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  delivery_id         String                     @db.Uuid
+  store_id            String                     @db.Uuid
+  courier_id          String                     @db.Uuid
+  status              delivery_assignment_status @default(assigned)
+  assigned_by_user_id String?                    @db.Uuid
+  assigned_at         DateTime                   @default(now()) @db.Timestamptz(6)
+  responded_at        DateTime?                  @db.Timestamptz(6)
+  completed_at        DateTime?                  @db.Timestamptz(6)
+  created_at          DateTime                   @default(now()) @db.Timestamptz(6)
+  updated_at          DateTime                   @default(now()) @db.Timestamptz(6)
+  users               users?                     @relation(fields: [assigned_by_user_id], references: [id], onUpdate: NoAction)
+  courier_profiles    courier_profiles           @relation(fields: [courier_id], references: [id], onUpdate: NoAction)
+  deliveries          deliveries                 @relation(fields: [delivery_id, store_id], references: [id, store_id], onDelete: Cascade, onUpdate: NoAction, map: "delivery_assignments_delivery_same_store_fk")
+  stores              stores                     @relation(fields: [store_id], references: [id], onUpdate: NoAction)
+
+  @@index([courier_id, status], map: "delivery_assignments_courier_idx")
+  @@index([delivery_id, created_at(sort: Desc)], map: "delivery_assignments_delivery_idx")
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+model delivery_fees {
+  id                    String          @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  store_id              String          @db.Uuid
+  delivery_zone_id      String?         @db.Uuid
+  name                  String
+  fee_cents             BigInt
+  min_distance_meters   Int?
+  max_distance_meters   Int?
+  min_order_value_cents BigInt          @default(0)
+  priority              Int             @default(0)
+  is_active             Boolean         @default(true)
+  created_at            DateTime        @default(now()) @db.Timestamptz(6)
+  updated_at            DateTime        @default(now()) @db.Timestamptz(6)
+  stores                stores          @relation(fields: [store_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
+  delivery_zones        delivery_zones? @relation(fields: [delivery_zone_id, store_id], references: [id, store_id], onDelete: Cascade, onUpdate: NoAction, map: "delivery_fees_zone_same_store_fk")
+
+  @@index([store_id, is_active, priority], map: "delivery_fees_store_idx")
+  @@index([delivery_zone_id], map: "delivery_fees_zone_idx")
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+model delivery_offers {
+  id               String                @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  delivery_id      String                @db.Uuid
+  store_id         String                @db.Uuid
+  courier_id       String                @db.Uuid
+  status           delivery_offer_status @default(pending)
+  offered_at       DateTime              @default(now()) @db.Timestamptz(6)
+  expires_at       DateTime?             @db.Timestamptz(6)
+  responded_at     DateTime?             @db.Timestamptz(6)
+  created_at       DateTime              @default(now()) @db.Timestamptz(6)
+  updated_at       DateTime              @default(now()) @db.Timestamptz(6)
+  courier_profiles courier_profiles      @relation(fields: [courier_id], references: [id], onUpdate: NoAction)
+  deliveries       deliveries            @relation(fields: [delivery_id, store_id], references: [id, store_id], onDelete: Cascade, onUpdate: NoAction, map: "delivery_offers_delivery_same_store_fk")
+  stores           stores                @relation(fields: [store_id], references: [id], onUpdate: NoAction)
+
+  @@index([courier_id, status, offered_at(sort: Desc)], map: "delivery_offers_courier_idx")
+  @@index([delivery_id, created_at(sort: Desc)], map: "delivery_offers_delivery_idx")
+}
+
+model delivery_status_history {
+  id                 String           @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  delivery_id        String           @db.Uuid
+  store_id           String           @db.Uuid
+  from_status        delivery_status?
+  to_status          delivery_status
+  changed_by_user_id String?          @db.Uuid
+  reason             String?
+  metadata           Json             @default("{}")
+  created_at         DateTime         @default(now()) @db.Timestamptz(6)
+  users              users?           @relation(fields: [changed_by_user_id], references: [id], onUpdate: NoAction)
+  deliveries         deliveries       @relation(fields: [delivery_id, store_id], references: [id, store_id], onUpdate: NoAction, map: "delivery_status_history_delivery_same_store_fk")
+  stores             stores           @relation(fields: [store_id], references: [id], onUpdate: NoAction)
+
+  @@index([delivery_id, created_at], map: "delivery_status_history_delivery_idx")
+}
+
+model delivery_zones {
+  id            String                   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  store_id      String                   @db.Uuid
+  name          String
+  description   String?
+  area          Unsupported("geography")
+  is_active     Boolean                  @default(true)
+  created_at    DateTime                 @default(now()) @db.Timestamptz(6)
+  updated_at    DateTime                 @default(now()) @db.Timestamptz(6)
+  delivery_fees delivery_fees[]
+  stores        stores                   @relation(fields: [store_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
+
+  @@unique([id, store_id], map: "delivery_zones_id_store_unique")
+  @@index([area], map: "delivery_zones_area_gist_idx", type: Gist)
+  @@index([store_id, is_active], map: "delivery_zones_store_idx")
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+model ingredient_categories {
+  id          String        @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  slug        String        @unique
+  name        String
+  description String?
+  sort_order  Int           @default(0)
+  is_active   Boolean       @default(true)
+  created_at  DateTime      @default(now()) @db.Timestamptz(6)
+  updated_at  DateTime      @default(now()) @db.Timestamptz(6)
+  ingredients ingredients[]
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+model ingredients {
+  id                        String                      @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  store_id                  String                      @db.Uuid
+  category_id               String                      @db.Uuid
+  name                      String
+  slug                      String
+  description               String?
+  image_url                 String?
+  allergens                 String[]                    @default([])
+  is_active                 Boolean                     @default(true)
+  is_available              Boolean                     @default(true)
+  sort_order                Int                         @default(0)
+  created_at                DateTime                    @default(now()) @db.Timestamptz(6)
+  updated_at                DateTime                    @default(now()) @db.Timestamptz(6)
+  deleted_at                DateTime?                   @db.Timestamptz(6)
+  cart_item_customizations  cart_item_customizations[]
+  customization_options     customization_options[]
+  ingredient_categories     ingredient_categories       @relation(fields: [category_id], references: [id], onUpdate: NoAction)
+  stores                    stores                      @relation(fields: [store_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
+  order_item_customizations order_item_customizations[]
+  product_ingredients       product_ingredients[]
+
+  @@unique([id, store_id], map: "ingredients_id_store_unique")
+}
+
+model notification_preferences {
+  id         String               @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  user_id    String               @db.Uuid
+  channel    notification_channel
+  event_type String
+  enabled    Boolean              @default(true)
+  created_at DateTime             @default(now()) @db.Timestamptz(6)
+  updated_at DateTime             @default(now()) @db.Timestamptz(6)
+  users      users                @relation(fields: [user_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
+
+  @@unique([user_id, channel, event_type], map: "notification_preferences_unique")
+}
+
+model notifications {
+  id            String               @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  user_id       String?              @db.Uuid
+  store_id      String?              @db.Uuid
+  order_id      String?              @db.Uuid
+  channel       notification_channel @default(in_app)
+  type          String
+  title         String
+  body          String
+  data          Json                 @default("{}")
+  status        notification_status  @default(pending)
+  sent_at       DateTime?            @db.Timestamptz(6)
+  read_at       DateTime?            @db.Timestamptz(6)
+  failed_reason String?
+  created_at    DateTime             @default(now()) @db.Timestamptz(6)
+  orders        orders?              @relation(fields: [order_id], references: [id], onUpdate: NoAction)
+  stores        stores?              @relation(fields: [store_id], references: [id], onUpdate: NoAction)
+  users         users?               @relation(fields: [user_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
+
+  @@index([user_id, status, created_at(sort: Desc)], map: "notifications_user_status_idx")
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+model order_item_customizations {
+  id                       String                 @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  order_item_id            String                 @db.Uuid
+  store_id                 String                 @db.Uuid
+  customization_group_id   String?                @db.Uuid
+  customization_option_id  String?                @db.Uuid
+  ingredient_id            String?                @db.Uuid
+  group_name_snapshot      String
+  option_name_snapshot     String
+  ingredient_name_snapshot String?
+  quantity                 Int
+  unit_price_delta_cents   BigInt                 @default(0)
+  total_price_delta_cents  BigInt
+  allergens_snapshot       String[]               @default([])
+  details                  Json                   @default("{}")
+  created_at               DateTime               @default(now()) @db.Timestamptz(6)
+  customization_groups     customization_groups?  @relation(fields: [customization_group_id, store_id], references: [id, store_id], onUpdate: NoAction, map: "order_item_customizations_group_same_store_fk")
+  ingredients              ingredients?           @relation(fields: [ingredient_id, store_id], references: [id, store_id], onUpdate: NoAction, map: "order_item_customizations_ingredient_same_store_fk")
+  order_items              order_items            @relation(fields: [order_item_id, store_id], references: [id, store_id], onUpdate: NoAction, map: "order_item_customizations_item_same_store_fk")
+  customization_options    customization_options? @relation(fields: [customization_option_id, store_id], references: [id, store_id], onUpdate: NoAction, map: "order_item_customizations_option_same_store_fk")
+  stores                   stores                 @relation(fields: [store_id], references: [id], onUpdate: NoAction)
+
+  @@index([order_item_id], map: "order_item_customizations_item_idx")
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+model order_items {
+  id                              String                      @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  order_id                        String                      @db.Uuid
+  store_id                        String                      @db.Uuid
+  product_id                      String?                     @db.Uuid
+  product_size_id                 String?                     @db.Uuid
+  product_variant_id              String?                     @db.Uuid
+  product_name                    String
+  product_kind_snapshot           String
+  size_name_snapshot              String?
+  volume_ml_snapshot              Int?
+  image_url_snapshot              String?
+  unit_base_price_cents           BigInt
+  customizations_unit_total_cents BigInt                      @default(0)
+  unit_total_cents                BigInt
+  quantity                        Int
+  line_total_cents                BigInt
+  notes                           String?
+  created_at                      DateTime                    @default(now()) @db.Timestamptz(6)
+  order_item_customizations       order_item_customizations[]
+  orders                          orders                      @relation(fields: [order_id, store_id], references: [id, store_id], onUpdate: NoAction, map: "order_items_order_same_store_fk")
+  products                        products?                   @relation(fields: [product_id, store_id], references: [id, store_id], onUpdate: NoAction, map: "order_items_product_same_store_fk")
+  product_sizes                   product_sizes?              @relation(fields: [product_size_id, store_id], references: [id, store_id], onUpdate: NoAction, map: "order_items_size_same_store_fk")
+  stores                          stores                      @relation(fields: [store_id], references: [id], onUpdate: NoAction)
+  product_variants                product_variants?           @relation(fields: [product_variant_id, store_id], references: [id, store_id], onUpdate: NoAction, map: "order_items_variant_same_store_fk")
+
+  @@unique([id, store_id], map: "order_items_id_store_unique")
+  @@index([order_id], map: "order_items_order_idx")
+  @@index([store_id], map: "order_items_store_idx")
+}
+
+model order_status_history {
+  id                 String        @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  order_id           String        @db.Uuid
+  store_id           String        @db.Uuid
+  from_status        order_status?
+  to_status          order_status
+  changed_by_user_id String?       @db.Uuid
+  reason             String?
+  metadata           Json          @default("{}")
+  created_at         DateTime      @default(now()) @db.Timestamptz(6)
+  users              users?        @relation(fields: [changed_by_user_id], references: [id], onUpdate: NoAction)
+  orders             orders        @relation(fields: [order_id, store_id], references: [id, store_id], onUpdate: NoAction, map: "order_status_history_order_same_store_fk")
+  stores             stores        @relation(fields: [store_id], references: [id], onUpdate: NoAction)
+
+  @@index([order_id, created_at], map: "order_status_history_order_idx")
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+model orders {
+  id                                       String                 @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  order_code                               String                 @unique
+  store_id                                 String                 @db.Uuid
+  customer_id                              String                 @db.Uuid
+  status                                   order_status           @default(awaiting_payment)
+  fulfillment_type                         fulfillment_type
+  payment_method                           payment_method?
+  customer_address_id                      String?                @db.Uuid
+  coupon_id                                String?                @db.Uuid
+  coupon_code                              String?
+  subtotal_cents                           BigInt
+  discount_cents                           BigInt                 @default(0)
+  delivery_fee_cents                       BigInt                 @default(0)
+  total_cents                              BigInt
+  currency                                 String                 @default("BRL") @db.Char(3)
+  customer_notes                           String?
+  store_notes                              String?
+  cancellation_reason                      String?
+  cancelled_by_user_id                     String?                @db.Uuid
+  cancelled_at                             DateTime?              @db.Timestamptz(6)
+  accepted_at                              DateTime?              @db.Timestamptz(6)
+  ready_at                                 DateTime?              @db.Timestamptz(6)
+  dispatched_at                            DateTime?              @db.Timestamptz(6)
+  delivered_at                             DateTime?              @db.Timestamptz(6)
+  estimated_delivery_at                    DateTime?              @db.Timestamptz(6)
+  timezone                                 String                 @default("America/Sao_Paulo")
+  idempotency_key                          String?
+  store_snapshot                           Json
+  customer_snapshot                        Json
+  delivery_address_snapshot                Json?
+  created_at                               DateTime               @default(now()) @db.Timestamptz(6)
+  updated_at                               DateTime               @default(now()) @db.Timestamptz(6)
+  coupon_uses                              coupon_uses?
+  deliveries                               deliveries?
+  notifications                            notifications[]
+  order_items                              order_items[]
+  order_status_history                     order_status_history[]
+  users_orders_cancelled_by_user_idTousers users?                 @relation("orders_cancelled_by_user_idTousers", fields: [cancelled_by_user_id], references: [id], onUpdate: NoAction)
+  coupons                                  coupons?               @relation(fields: [coupon_id, store_id], references: [id, store_id], onUpdate: NoAction, map: "orders_coupon_same_store_fk")
+  customer_addresses                       customer_addresses?    @relation(fields: [customer_address_id], references: [id], onUpdate: NoAction)
+  users_orders_customer_idTousers          users                  @relation("orders_customer_idTousers", fields: [customer_id], references: [id], onUpdate: NoAction)
+  stores                                   stores                 @relation(fields: [store_id], references: [id], onUpdate: NoAction)
+  payments                                 payments[]
+  reviews                                  reviews?
+
+  @@unique([id, store_id], map: "orders_id_store_unique")
+  @@index([customer_id, created_at(sort: Desc)], map: "orders_customer_created_idx")
+  @@index([store_id, created_at(sort: Desc)], map: "orders_store_created_idx")
+  @@index([store_id, status, created_at(sort: Desc)], map: "orders_store_status_created_idx")
+}
+
+model password_reset_tokens {
+  id         String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  user_id    String    @db.Uuid
+  token_hash String    @unique
+  expires_at DateTime  @db.Timestamptz(6)
+  used_at    DateTime? @db.Timestamptz(6)
+  created_at DateTime  @default(now()) @db.Timestamptz(6)
+  users      users     @relation(fields: [user_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
+
+  @@index([user_id, expires_at(sort: Desc)], map: "password_reset_tokens_user_id_idx")
+}
+
+model payment_events {
+  id                      String                 @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  store_id                String?                @db.Uuid
+  payment_id              String?                @db.Uuid
+  subscription_payment_id String?                @db.Uuid
+  provider                String
+  provider_event_id       String
+  event_type              String
+  payload                 Json                   @default("{}")
+  signature_valid         Boolean                @default(false)
+  processing_status       payment_event_status   @default(received)
+  processed_at            DateTime?              @db.Timestamptz(6)
+  error_message           String?
+  created_at              DateTime               @default(now()) @db.Timestamptz(6)
+  updated_at              DateTime               @default(now()) @db.Timestamptz(6)
+  payments                payments?              @relation(fields: [payment_id], references: [id], onUpdate: NoAction)
+  stores                  stores?                @relation(fields: [store_id], references: [id], onUpdate: NoAction)
+  subscription_payments   subscription_payments? @relation(fields: [subscription_payment_id], references: [id], onUpdate: NoAction)
+
+  @@unique([provider, provider_event_id], map: "payment_events_provider_unique")
+  @@index([processing_status, created_at], map: "payment_events_status_idx")
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+model payment_recipients {
+  id                     String               @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  owner_type             recipient_owner_type
+  store_id               String?              @db.Uuid
+  courier_id             String?              @db.Uuid
+  provider               String
+  provider_recipient_id  String
+  holder_name            String
+  holder_document_masked String?
+  status                 recipient_status     @default(pending)
+  metadata               Json                 @default("{}")
+  created_at             DateTime             @default(now()) @db.Timestamptz(6)
+  updated_at             DateTime             @default(now()) @db.Timestamptz(6)
+  courier_profiles       courier_profiles?    @relation(fields: [courier_id], references: [id], onDelete: Restrict, onUpdate: NoAction)
+  stores                 stores?              @relation(fields: [store_id], references: [id], onDelete: Restrict, onUpdate: NoAction)
+
+  @@unique([provider, provider_recipient_id], map: "payment_recipients_provider_unique")
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+model payments {
+  id                   String           @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  store_id             String           @db.Uuid
+  order_id             String           @db.Uuid
+  customer_id          String           @db.Uuid
+  provider             String
+  provider_payment_id  String?
+  method               payment_method
+  status               payment_status   @default(pending)
+  amount_cents         BigInt
+  store_amount_cents   BigInt           @default(0)
+  delivery_fee_cents   BigInt           @default(0)
+  courier_amount_cents BigInt           @default(0)
+  platform_fee_cents   BigInt           @default(0)
+  currency             String           @default("BRL") @db.Char(3)
+  idempotency_key      String?
+  provider_metadata    Json             @default("{}")
+  paid_at              DateTime?        @db.Timestamptz(6)
+  failed_at            DateTime?        @db.Timestamptz(6)
+  expires_at           DateTime?        @db.Timestamptz(6)
+  created_at           DateTime         @default(now()) @db.Timestamptz(6)
+  updated_at           DateTime         @default(now()) @db.Timestamptz(6)
+  payment_events       payment_events[]
+  users                users            @relation(fields: [customer_id], references: [id], onUpdate: NoAction)
+  orders               orders           @relation(fields: [order_id, store_id], references: [id, store_id], onUpdate: NoAction, map: "payments_order_same_store_fk")
+  stores               stores           @relation(fields: [store_id], references: [id], onUpdate: NoAction)
+  refunds              refunds[]
+
+  @@unique([id, store_id], map: "payments_id_store_unique")
+  @@index([order_id, created_at(sort: Desc)], map: "payments_order_idx")
+  @@index([store_id, status, created_at(sort: Desc)], map: "payments_store_status_idx")
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+model permissions {
+  id                     String                   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  slug                   String                   @unique
+  description            String?
+  created_at             DateTime                 @default(now()) @db.Timestamptz(6)
+  role_permissions       role_permissions[]
+  store_role_permissions store_role_permissions[]
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+model product_categories {
+  id          String     @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  store_id    String     @db.Uuid
+  name        String
+  slug        String
+  description String?
+  image_url   String?
+  sort_order  Int        @default(0)
+  is_active   Boolean    @default(true)
+  created_at  DateTime   @default(now()) @db.Timestamptz(6)
+  updated_at  DateTime   @default(now()) @db.Timestamptz(6)
+  deleted_at  DateTime?  @db.Timestamptz(6)
+  stores      stores     @relation(fields: [store_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
+  products    products[]
+
+  @@unique([id, store_id], map: "product_categories_id_store_unique")
+}
+
+model product_customization_groups {
+  id                     String               @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  product_id             String               @db.Uuid
+  store_id               String               @db.Uuid
+  customization_group_id String               @db.Uuid
+  sort_order             Int                  @default(0)
+  is_active              Boolean              @default(true)
+  created_at             DateTime             @default(now()) @db.Timestamptz(6)
+  updated_at             DateTime             @default(now()) @db.Timestamptz(6)
+  customization_groups   customization_groups @relation(fields: [customization_group_id, store_id], references: [id, store_id], onDelete: Cascade, onUpdate: NoAction, map: "product_customization_groups_group_same_store_fk")
+  products               products             @relation(fields: [product_id, store_id], references: [id, store_id], onDelete: Cascade, onUpdate: NoAction, map: "product_customization_groups_product_same_store_fk")
+  stores                 stores               @relation(fields: [store_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
+
+  @@unique([product_id, customization_group_id], map: "product_customization_groups_unique")
+  @@index([product_id, sort_order], map: "product_customization_groups_product_idx")
+}
+
+model product_images {
+  id         String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  product_id String   @db.Uuid
+  store_id   String   @db.Uuid
+  url        String
+  alt_text   String?
+  sort_order Int      @default(0)
+  is_primary Boolean  @default(false)
+  created_at DateTime @default(now()) @db.Timestamptz(6)
+  products   products @relation(fields: [product_id, store_id], references: [id, store_id], onDelete: Cascade, onUpdate: NoAction, map: "product_images_product_same_store_fk")
+  stores     stores   @relation(fields: [store_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
+
+  @@index([product_id, sort_order], map: "product_images_product_idx")
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+model product_ingredients {
+  id                String      @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  product_id        String      @db.Uuid
+  store_id          String      @db.Uuid
+  ingredient_id     String      @db.Uuid
+  is_default        Boolean     @default(false)
+  is_available      Boolean     @default(true)
+  extra_price_cents BigInt      @default(0)
+  max_quantity      Int         @default(1) @db.SmallInt
+  sort_order        Int         @default(0)
+  created_at        DateTime    @default(now()) @db.Timestamptz(6)
+  updated_at        DateTime    @default(now()) @db.Timestamptz(6)
+  ingredients       ingredients @relation(fields: [ingredient_id, store_id], references: [id, store_id], onUpdate: NoAction, map: "product_ingredients_ingredient_same_store_fk")
+  products          products    @relation(fields: [product_id, store_id], references: [id, store_id], onDelete: Cascade, onUpdate: NoAction, map: "product_ingredients_product_same_store_fk")
+  stores            stores      @relation(fields: [store_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
+
+  @@unique([product_id, ingredient_id], map: "product_ingredients_unique")
+  @@index([store_id, ingredient_id], map: "product_ingredients_store_idx")
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+model product_size_customization_limits {
+  id                     String               @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  product_size_id        String               @db.Uuid
+  store_id               String               @db.Uuid
+  customization_group_id String               @db.Uuid
+  min_selections         Int?
+  max_selections         Int?
+  is_available           Boolean              @default(true)
+  created_at             DateTime             @default(now()) @db.Timestamptz(6)
+  updated_at             DateTime             @default(now()) @db.Timestamptz(6)
+  stores                 stores               @relation(fields: [store_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
+  customization_groups   customization_groups @relation(fields: [customization_group_id, store_id], references: [id, store_id], onDelete: Cascade, onUpdate: NoAction, map: "product_size_limits_group_same_store_fk")
+  product_sizes          product_sizes        @relation(fields: [product_size_id, store_id], references: [id, store_id], onDelete: Cascade, onUpdate: NoAction, map: "product_size_limits_size_same_store_fk")
+
+  @@unique([product_size_id, customization_group_id], map: "product_size_limits_unique")
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+model product_sizes {
+  id                                String                              @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  product_id                        String                              @db.Uuid
+  store_id                          String                              @db.Uuid
+  name                              String
+  volume_ml                         Int
+  price_cents                       BigInt
+  compare_at_price_cents            BigInt?
+  is_default                        Boolean                             @default(false)
+  is_active                         Boolean                             @default(true)
+  sort_order                        Int                                 @default(0)
+  created_at                        DateTime                            @default(now()) @db.Timestamptz(6)
+  updated_at                        DateTime                            @default(now()) @db.Timestamptz(6)
+  cart_items                        cart_items[]
+  order_items                       order_items[]
+  product_size_customization_limits product_size_customization_limits[]
+  products                          products                            @relation(fields: [product_id, store_id], references: [id, store_id], onDelete: Cascade, onUpdate: NoAction, map: "product_sizes_product_same_store_fk")
+  stores                            stores                              @relation(fields: [store_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
+
+  @@unique([id, store_id], map: "product_sizes_id_store_unique")
+  @@unique([product_id, name], map: "product_sizes_product_name_unique")
+  @@index([product_id, sort_order], map: "product_sizes_product_idx")
+}
+
+model product_variants {
+  id                String        @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  product_id        String        @db.Uuid
+  store_id          String        @db.Uuid
+  name              String
+  sku               String?
+  price_delta_cents BigInt        @default(0)
+  is_active         Boolean       @default(true)
+  sort_order        Int           @default(0)
+  created_at        DateTime      @default(now()) @db.Timestamptz(6)
+  updated_at        DateTime      @default(now()) @db.Timestamptz(6)
+  cart_items        cart_items[]
+  order_items       order_items[]
+  products          products      @relation(fields: [product_id, store_id], references: [id, store_id], onDelete: Cascade, onUpdate: NoAction, map: "product_variants_product_same_store_fk")
+  stores            stores        @relation(fields: [store_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
+
+  @@unique([id, store_id], map: "product_variants_id_store_unique")
+  @@unique([product_id, name], map: "product_variants_product_name_unique")
+  @@index([product_id, sort_order], map: "product_variants_product_idx")
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+model products {
+  id                           String                         @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  store_id                     String                         @db.Uuid
+  category_id                  String?                        @db.Uuid
+  name                         String
+  slug                         String
+  description                  String?
+  product_kind                 product_kind                   @default(other)
+  straw_policy                 straw_policy                   @default(never)
+  mix_style                    mix_style                      @default(not_applicable)
+  base_price_cents             BigInt                         @default(0)
+  requires_customizer          Boolean                        @default(false)
+  is_active                    Boolean                        @default(true)
+  is_available                 Boolean                        @default(true)
+  sort_order                   Int                            @default(0)
+  created_at                   DateTime                       @default(now()) @db.Timestamptz(6)
+  updated_at                   DateTime                       @default(now()) @db.Timestamptz(6)
+  deleted_at                   DateTime?                      @db.Timestamptz(6)
+  cart_items                   cart_items[]
+  customer_favorite_products   customer_favorite_products[]
+  order_items                  order_items[]
+  product_customization_groups product_customization_groups[]
+  product_images               product_images[]
+  product_ingredients          product_ingredients[]
+  product_sizes                product_sizes[]
+  product_variants             product_variants[]
+  product_categories           product_categories?            @relation(fields: [category_id, store_id], references: [id, store_id], onUpdate: NoAction, map: "products_category_same_store_fk")
+  stores                       stores                         @relation(fields: [store_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
+
+  @@unique([id, store_id], map: "products_id_store_unique")
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+model refunds {
+  id                   String        @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  payment_id           String        @db.Uuid
+  store_id             String        @db.Uuid
+  amount_cents         BigInt
+  reason               String?
+  status               refund_status @default(pending)
+  provider_refund_id   String?       @unique
+  requested_by_user_id String?       @db.Uuid
+  processed_at         DateTime?     @db.Timestamptz(6)
+  created_at           DateTime      @default(now()) @db.Timestamptz(6)
+  updated_at           DateTime      @default(now()) @db.Timestamptz(6)
+  payments             payments      @relation(fields: [payment_id, store_id], references: [id, store_id], onUpdate: NoAction, map: "refunds_payment_same_store_fk")
+  users                users?        @relation(fields: [requested_by_user_id], references: [id], onUpdate: NoAction)
+  stores               stores        @relation(fields: [store_id], references: [id], onUpdate: NoAction)
+
+  @@index([payment_id, created_at(sort: Desc)], map: "refunds_payment_idx")
+  @@index([store_id, status], map: "refunds_store_idx")
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+model reviews {
+  id                                      String            @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  order_id                                String            @unique @db.Uuid
+  store_id                                String            @db.Uuid
+  customer_id                             String            @db.Uuid
+  courier_id                              String?           @db.Uuid
+  rating                                  Int               @db.SmallInt
+  comment                                 String?
+  store_reply                             String?
+  replied_at                              DateTime?         @db.Timestamptz(6)
+  replied_by_user_id                      String?           @db.Uuid
+  status                                  review_status     @default(published)
+  created_at                              DateTime          @default(now()) @db.Timestamptz(6)
+  updated_at                              DateTime          @default(now()) @db.Timestamptz(6)
+  courier_profiles                        courier_profiles? @relation(fields: [courier_id], references: [id], onUpdate: NoAction)
+  users_reviews_customer_idTousers        users             @relation("reviews_customer_idTousers", fields: [customer_id], references: [id], onUpdate: NoAction)
+  orders                                  orders            @relation(fields: [order_id, store_id], references: [id, store_id], onUpdate: NoAction, map: "reviews_order_same_store_fk")
+  users_reviews_replied_by_user_idTousers users?            @relation("reviews_replied_by_user_idTousers", fields: [replied_by_user_id], references: [id], onUpdate: NoAction)
+  stores                                  stores            @relation(fields: [store_id], references: [id], onUpdate: NoAction)
+
+  @@unique([order_id, store_id], map: "reviews_order_store_unique")
+  @@index([customer_id, created_at(sort: Desc)], map: "reviews_customer_idx")
+  @@index([store_id, status, created_at(sort: Desc)], map: "reviews_store_status_idx")
+}
+
+model role_permissions {
+  role_id       String      @db.Uuid
+  permission_id String      @db.Uuid
+  created_at    DateTime    @default(now()) @db.Timestamptz(6)
+  permissions   permissions @relation(fields: [permission_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
+  roles         roles       @relation(fields: [role_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
+
+  @@id([role_id, permission_id])
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+model roles {
+  id               String             @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  slug             String             @unique
+  name             String
+  description      String?
+  is_system        Boolean            @default(false)
+  created_at       DateTime           @default(now()) @db.Timestamptz(6)
+  updated_at       DateTime           @default(now()) @db.Timestamptz(6)
+  role_permissions role_permissions[]
+  user_roles       user_roles[]
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+model store_addresses {
+  id           String                    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  store_id     String                    @db.Uuid
+  label        String?
+  postal_code  String
+  street       String
+  number       String
+  complement   String?
+  neighborhood String
+  city         String
+  state        String                    @db.Char(2)
+  country      String                    @default("BR") @db.Char(2)
+  location     Unsupported("geography")?
+  is_primary   Boolean                   @default(false)
+  created_at   DateTime                 @default(now()) @db.Timestamptz(6)
+  updated_at   DateTime                 @default(now()) @db.Timestamptz(6)
+  stores       stores                   @relation(fields: [store_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
+
+  @@index([location], map: "store_addresses_location_gist_idx", type: Gist)
+  @@index([store_id])
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+model store_approval_history {
+  id                          String                       @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  store_id                    String?                      @db.Uuid
+  registration_request_id     String?                      @db.Uuid
+  from_status                 store_status?
+  to_status                   store_status
+  changed_by_user_id          String?                      @db.Uuid
+  action                      String?
+  reason                      String?
+  metadata                    Json                         @default("{}")
+  created_at                  DateTime                     @default(now()) @db.Timestamptz(6)
+  users                       users?                       @relation(fields: [changed_by_user_id], references: [id], onUpdate: NoAction)
+  store_registration_requests store_registration_requests? @relation(fields: [registration_request_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
+  stores                      stores?                      @relation(fields: [store_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
+
+  @@index([registration_request_id, created_at(sort: Desc)], map: "store_approval_history_request_idx")
+  @@index([store_id, created_at(sort: Desc)], map: "store_approval_history_store_idx")
+}
+
+model store_couriers {
+  id               String               @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  store_id         String               @db.Uuid
+  courier_id       String               @db.Uuid
+  status           store_courier_status @default(active)
+  linked_at        DateTime             @default(now()) @db.Timestamptz(6)
+  created_at       DateTime             @default(now()) @db.Timestamptz(6)
+  updated_at       DateTime             @default(now()) @db.Timestamptz(6)
+  courier_profiles courier_profiles     @relation(fields: [courier_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
+  stores           stores               @relation(fields: [store_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
+
+  @@unique([store_id, courier_id], map: "store_couriers_store_courier_unique")
+  @@index([courier_id], map: "store_couriers_courier_idx")
+  @@index([store_id, status], map: "store_couriers_store_status_idx")
+}
+
+model store_financial_accounts {
+  id                     String           @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  store_id               String           @db.Uuid
+  provider               String
+  provider_recipient_id  String
+  holder_name            String
+  holder_document_masked String?
+  account_type           String?
+  status                 recipient_status @default(pending)
+  is_default             Boolean          @default(false)
+  metadata               Json             @default("{}")
+  created_at             DateTime         @default(now()) @db.Timestamptz(6)
+  updated_at             DateTime         @default(now()) @db.Timestamptz(6)
+  stores                 stores           @relation(fields: [store_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
+
+  @@unique([store_id, provider, provider_recipient_id], map: "store_financial_accounts_unique")
+  @@index([store_id], map: "store_financial_accounts_store_idx")
+}
+
+model store_members {
+  id                                            String              @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  store_id                                      String              @db.Uuid
+  user_id                                       String              @db.Uuid
+  store_role_id                                 String              @db.Uuid
+  status                                        store_member_status @default(invited)
+  invited_by_user_id                            String?             @db.Uuid
+  joined_at                                     DateTime?           @db.Timestamptz(6)
+  created_at                                    DateTime            @default(now()) @db.Timestamptz(6)
+  updated_at                                    DateTime            @default(now()) @db.Timestamptz(6)
+  users_store_members_invited_by_user_idTousers users?              @relation("store_members_invited_by_user_idTousers", fields: [invited_by_user_id], references: [id], onUpdate: NoAction)
+  store_roles                                   store_roles         @relation(fields: [store_role_id, store_id], references: [id, store_id], onUpdate: NoAction, map: "store_members_role_same_store_fk")
+  stores                                        stores              @relation(fields: [store_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
+  users_store_members_user_idTousers            users               @relation("store_members_user_idTousers", fields: [user_id], references: [id], onUpdate: NoAction)
+
+  @@unique([store_id, user_id], map: "store_members_store_user_unique")
+  @@index([store_id, status], map: "store_members_store_status_idx")
+  @@index([user_id])
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+model store_opening_hours {
+  id          String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  store_id    String    @db.Uuid
+  day_of_week Int       @db.SmallInt
+  opens_at    DateTime? @db.Time(6)
+  closes_at   DateTime? @db.Time(6)
+  is_closed   Boolean   @default(false)
+  created_at  DateTime  @default(now()) @db.Timestamptz(6)
+  updated_at  DateTime  @default(now()) @db.Timestamptz(6)
+  stores      stores    @relation(fields: [store_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
+
+  @@index([store_id, day_of_week], map: "store_opening_hours_store_day_idx")
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+model store_registration_requests {
+  id                                                           String                      @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  applicant_user_id                                            String                      @db.Uuid
+  store_name                                                   String
+  legal_name                                                   String
+  document_type                                                document_type
+  document_number                                              String
+  phone                                                        String?
+  email                                                        String?
+  postal_code                                                  String?
+  street                                                       String?
+  number                                                       String?
+  complement                                                   String?
+  neighborhood                                                 String?
+  city                                                         String?
+  state                                                        String?                     @db.Char(2)
+  location                                                     Unsupported("geography")?
+  status                                                       registration_request_status @default(pending)
+  reviewed_by_user_id                                          String?                     @db.Uuid
+  reviewed_at                                                  DateTime?                   @db.Timestamptz(6)
+  rejection_reason                                             String?
+  resulting_store_id                                           String?                     @db.Uuid
+  created_at                                                   DateTime                    @default(now()) @db.Timestamptz(6)
+  updated_at                                                   DateTime                    @default(now()) @db.Timestamptz(6)
+  store_approval_history                                       store_approval_history[]
+  users_store_registration_requests_applicant_user_idTousers   users                       @relation("store_registration_requests_applicant_user_idTousers", fields: [applicant_user_id], references: [id], onUpdate: NoAction)
+  stores                                                       stores?                     @relation(fields: [resulting_store_id], references: [id], onUpdate: NoAction)
+  users_store_registration_requests_reviewed_by_user_idTousers users?                      @relation("store_registration_requests_reviewed_by_user_idTousers", fields: [reviewed_by_user_id], references: [id], onUpdate: NoAction)
+
+  @@index([applicant_user_id, created_at(sort: Desc)], map: "store_registration_requests_applicant_idx")
+  @@index([status, created_at], map: "store_registration_requests_status_idx")
+}
+
+model store_role_permissions {
+  store_role_id String      @db.Uuid
+  permission_id String      @db.Uuid
+  created_at    DateTime    @default(now()) @db.Timestamptz(6)
+  permissions   permissions @relation(fields: [permission_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
+  store_roles   store_roles @relation(fields: [store_role_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
+
+  @@id([store_role_id, permission_id])
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+model store_roles {
+  id                     String                   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  store_id               String                   @db.Uuid
+  slug                   String
+  name                   String
+  is_system              Boolean                  @default(false)
+  created_at             DateTime                 @default(now()) @db.Timestamptz(6)
+  updated_at             DateTime                 @default(now()) @db.Timestamptz(6)
+  store_members          store_members[]
+  store_role_permissions store_role_permissions[]
+  stores                 stores                   @relation(fields: [store_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
+
+  @@unique([id, store_id], map: "store_roles_id_store_unique")
+  @@unique([store_id, slug], map: "store_roles_store_slug_unique")
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+model store_settings {
+  store_id                   String           @id @db.Uuid
+  accepts_delivery           Boolean          @default(true)
+  accepts_pickup             Boolean          @default(false)
+  default_delivery_fee_cents BigInt           @default(0)
+  minimum_order_cents        BigInt           @default(0)
+  estimated_prep_minutes     Int?
+  max_active_orders          Int?
+  auto_accept_orders         Boolean          @default(false)
+  accepted_payment_methods   payment_method[] @default([pix, credit_card, debit_card])
+  created_at                 DateTime         @default(now()) @db.Timestamptz(6)
+  updated_at                 DateTime         @default(now()) @db.Timestamptz(6)
+  stores                     stores           @relation(fields: [store_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+model store_special_hours {
+  id         String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  store_id   String    @db.Uuid
+  date       DateTime  @db.Date
+  opens_at   DateTime? @db.Time(6)
+  closes_at  DateTime? @db.Time(6)
+  is_closed  Boolean   @default(false)
+  reason     String?
+  created_at DateTime  @default(now()) @db.Timestamptz(6)
+  updated_at DateTime  @default(now()) @db.Timestamptz(6)
+  stores     stores    @relation(fields: [store_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
+
+  @@index([store_id, date], map: "store_special_hours_store_date_idx")
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+model stores {
+  id                                      String                              @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  owner_user_id                           String                              @db.Uuid
+  name                                    String
+  legal_name                              String
+  document_type                           document_type
+  document_number                         String
+  phone                                   String?
+  whatsapp                                String?
+  responsible_name                        String?
+  email                                   String?
+  description                             String?
+  slug                                    String                              @unique
+  logo_url                                String?
+  cover_url                               String?
+  status                                  store_status                        @default(pending)
+  is_enabled                              Boolean                             @default(false)
+  timezone                                String                              @default("America/Sao_Paulo")
+  approved_at                             DateTime?                           @db.Timestamptz(6)
+  approved_by_user_id                     String?                             @db.Uuid
+  rejection_reason                        String?
+  correction_notes                        String?
+  created_at                              DateTime                            @default(now()) @db.Timestamptz(6)
+  updated_at                              DateTime                            @default(now()) @db.Timestamptz(6)
+  deleted_at                              DateTime?                           @db.Timestamptz(6)
+  admin_records                           admin_records[]
+  audit_logs                              audit_logs[]
+  campaigns                               campaigns[]
+  cart_item_customizations                cart_item_customizations[]
+  cart_items                              cart_items[]
+  carts                                   carts[]
+  coupon_uses                             coupon_uses[]
+  coupons                                 coupons[]
+  courier_locations                       courier_locations[]
+  customer_favorite_products              customer_favorite_products[]
+  customer_favorite_stores                customer_favorite_stores[]
+  customization_groups                    customization_groups[]
+  customization_options                   customization_options[]
+  customization_steps                     customization_steps[]
+  deliveries                              deliveries[]
+  delivery_assignments                    delivery_assignments[]
+  delivery_fees                           delivery_fees[]
+  delivery_offers                         delivery_offers[]
+  delivery_status_history                 delivery_status_history[]
+  delivery_zones                          delivery_zones[]
+  ingredients                             ingredients[]
+  notifications                           notifications[]
+  order_item_customizations               order_item_customizations[]
+  order_items                             order_items[]
+  order_status_history                    order_status_history[]
+  orders                                  orders[]
+  payment_events                          payment_events[]
+  payment_recipients                      payment_recipients[]
+  payments                                payments[]
+  product_categories                      product_categories[]
+  product_customization_groups            product_customization_groups[]
+  product_images                          product_images[]
+  product_ingredients                     product_ingredients[]
+  product_size_customization_limits       product_size_customization_limits[]
+  product_sizes                           product_sizes[]
+  product_variants                        product_variants[]
+  products                                products[]
+  refunds                                 refunds[]
+  reviews                                 reviews[]
+  store_addresses                         store_addresses[]
+  store_approval_history                  store_approval_history[]
+  store_couriers                          store_couriers[]
+  store_financial_accounts                store_financial_accounts[]
+  store_members                           store_members[]
+  store_opening_hours                     store_opening_hours[]
+  store_registration_requests             store_registration_requests[]
+  store_roles                             store_roles[]
+  store_settings                          store_settings?
+  store_special_hours                     store_special_hours[]
+  users_stores_approved_by_user_idTousers users?                              @relation("stores_approved_by_user_idTousers", fields: [approved_by_user_id], references: [id], onUpdate: NoAction)
+  users_stores_owner_user_idTousers       users                               @relation("stores_owner_user_idTousers", fields: [owner_user_id], references: [id], onUpdate: NoAction)
+  subscription_history                    subscription_history[]
+  subscription_payments                   subscription_payments[]
+  subscriptions                           subscriptions[]
+
+  @@index([owner_user_id])
+}
+
+model subscription_history {
+  id                                                                       String               @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  subscription_id                                                          String               @db.Uuid
+  store_id                                                                 String               @db.Uuid
+  from_status                                                              subscription_status?
+  to_status                                                                subscription_status
+  from_plan_id                                                             String?              @db.Uuid
+  to_plan_id                                                               String?              @db.Uuid
+  changed_by_user_id                                                       String?              @db.Uuid
+  reason                                                                   String?
+  metadata                                                                 Json                 @default("{}")
+  created_at                                                               DateTime             @default(now()) @db.Timestamptz(6)
+  users                                                                    users?               @relation(fields: [changed_by_user_id], references: [id], onUpdate: NoAction)
+  subscription_plans_subscription_history_from_plan_idTosubscription_plans subscription_plans?  @relation("subscription_history_from_plan_idTosubscription_plans", fields: [from_plan_id], references: [id], onDelete: Restrict, onUpdate: NoAction)
+  stores                                                                   stores               @relation(fields: [store_id], references: [id], onUpdate: NoAction)
+  subscriptions                                                            subscriptions        @relation(fields: [subscription_id, store_id], references: [id, store_id], onUpdate: NoAction, map: "subscription_history_subscription_same_store_fk")
+  subscription_plans_subscription_history_to_plan_idTosubscription_plans   subscription_plans?  @relation("subscription_history_to_plan_idTosubscription_plans", fields: [to_plan_id], references: [id], onDelete: Restrict, onUpdate: NoAction)
+
+  @@index([subscription_id, created_at(sort: Desc)], map: "subscription_history_subscription_idx")
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+model subscription_payments {
+  id                  String                      @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  subscription_id     String                      @db.Uuid
+  store_id            String                      @db.Uuid
+  amount_cents        BigInt
+  status              subscription_payment_status @default(pending)
+  provider            String
+  provider_payment_id String?
+  method              payment_method?
+  due_date            DateTime?                   @db.Date
+  paid_at             DateTime?                   @db.Timestamptz(6)
+  failed_at           DateTime?                   @db.Timestamptz(6)
+  created_at          DateTime                    @default(now()) @db.Timestamptz(6)
+  updated_at          DateTime                    @default(now()) @db.Timestamptz(6)
+  payment_events      payment_events[]
+  stores              stores                      @relation(fields: [store_id], references: [id], onUpdate: NoAction)
+  subscriptions       subscriptions               @relation(fields: [subscription_id, store_id], references: [id, store_id], onUpdate: NoAction, map: "subscription_payments_subscription_same_store_fk")
+
+  @@index([store_id, status, due_date], map: "subscription_payments_store_status_idx")
+  @@index([subscription_id, created_at(sort: Desc)], map: "subscription_payments_subscription_idx")
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+model subscription_plans {
+  id                                                                         String                 @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  slug                                                                       String                 @unique
+  name                                                                       String
+  interval                                                                   subscription_interval
+  price_cents                                                                BigInt
+  trial_days                                                                 Int                    @default(30)
+  is_active                                                                  Boolean                @default(true)
+  created_at                                                                 DateTime               @default(now()) @db.Timestamptz(6)
+  updated_at                                                                 DateTime               @default(now()) @db.Timestamptz(6)
+  subscription_history_subscription_history_from_plan_idTosubscription_plans subscription_history[] @relation("subscription_history_from_plan_idTosubscription_plans")
+  subscription_history_subscription_history_to_plan_idTosubscription_plans   subscription_history[] @relation("subscription_history_to_plan_idTosubscription_plans")
+  subscriptions                                                              subscriptions[]
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+model subscriptions {
+  id                    String                  @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  store_id              String                  @db.Uuid
+  plan_id               String                  @db.Uuid
+  status                subscription_status     @default(trialing)
+  started_at            DateTime                @default(now()) @db.Timestamptz(6)
+  trial_ends_at         DateTime?               @db.Timestamptz(6)
+  current_period_start  DateTime?               @db.Timestamptz(6)
+  current_period_end    DateTime?               @db.Timestamptz(6)
+  cancel_at_period_end  Boolean                 @default(false)
+  cancelled_at          DateTime?               @db.Timestamptz(6)
+  ended_at              DateTime?               @db.Timestamptz(6)
+  created_at            DateTime                @default(now()) @db.Timestamptz(6)
+  updated_at            DateTime                @default(now()) @db.Timestamptz(6)
+  subscription_history  subscription_history[]
+  subscription_payments subscription_payments[]
+  subscription_plans    subscription_plans      @relation(fields: [plan_id], references: [id], onUpdate: NoAction)
+  stores                stores                  @relation(fields: [store_id], references: [id], onUpdate: NoAction)
+
+  @@unique([id, store_id], map: "subscriptions_id_store_unique")
+  @@index([store_id, status], map: "subscriptions_store_status_idx")
+}
+
+model user_roles {
+  user_id                                    String   @db.Uuid
+  role_id                                    String   @db.Uuid
+  granted_by_user_id                         String?  @db.Uuid
+  created_at                                 DateTime @default(now()) @db.Timestamptz(6)
+  users_user_roles_granted_by_user_idTousers users?   @relation("user_roles_granted_by_user_idTousers", fields: [granted_by_user_id], references: [id], onUpdate: NoAction)
+  roles                                      roles    @relation(fields: [role_id], references: [id], onUpdate: NoAction)
+  users_user_roles_user_idTousers            users    @relation("user_roles_user_idTousers", fields: [user_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
+
+  @@id([user_id, role_id])
+  @@index([role_id])
+}
+
+model user_sessions {
+  id                 String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  user_id            String    @db.Uuid
+  refresh_token_hash String    @unique
+  family_id          String    @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  user_agent         String?
+  ip_address         String?   @db.Inet
+  expires_at         DateTime  @db.Timestamptz(6)
+  revoked_at         DateTime? @db.Timestamptz(6)
+  last_used_at       DateTime? @db.Timestamptz(6)
+  created_at         DateTime  @default(now()) @db.Timestamptz(6)
+  users              users     @relation(fields: [user_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
+
+  @@index([family_id])
+  @@index([user_id, expires_at(sort: Desc)], map: "user_sessions_user_id_idx")
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+model users {
+  id                                                                                     String                          @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  email                                                                                  String                          @unique(map: "users_email_unique")
+  password_hash                                                                          String
+  full_name                                                                              String
+  phone                                                                                  String?
+  status                                                                                 user_status                     @default(active)
+  email_verified_at                                                                      DateTime?                       @db.Timestamptz(6)
+  phone_verified_at                                                                      DateTime?                       @db.Timestamptz(6)
+  last_login_at                                                                          DateTime?                       @db.Timestamptz(6)
+  password_changed_at                                                                    DateTime?                       @db.Timestamptz(6)
+  avatar_url                                                                             String?
+  created_at                                                                             DateTime                        @default(now()) @db.Timestamptz(6)
+  updated_at                                                                             DateTime                        @default(now()) @db.Timestamptz(6)
+  deleted_at                                                                             DateTime?                       @db.Timestamptz(6)
+  admin_records                                                                          admin_records[]
+  audit_logs                                                                             audit_logs[]
+  carts                                                                                  carts[]
+  consents                                                                               consents[]
+  coupon_uses                                                                            coupon_uses[]
+  courier_approval_history                                                               courier_approval_history[]
+  courier_documents                                                                      courier_documents[]
+  courier_profiles_courier_profiles_approved_by_user_idTousers                           courier_profiles[]              @relation("courier_profiles_approved_by_user_idTousers")
+  courier_profiles_courier_profiles_user_idTousers                                       courier_profiles?               @relation("courier_profiles_user_idTousers")
+  courier_registration_requests_courier_registration_requests_applicant_user_idTousers   courier_registration_requests[] @relation("courier_registration_requests_applicant_user_idTousers")
+  courier_registration_requests_courier_registration_requests_reviewed_by_user_idTousers courier_registration_requests[] @relation("courier_registration_requests_reviewed_by_user_idTousers")
+  customer_addresses                                                                     customer_addresses[]
+  customer_favorite_products                                                             customer_favorite_products[]
+  customer_favorite_stores                                                               customer_favorite_stores[]
+  customer_preferences                                                                   customer_preferences?
+  customer_profiles                                                                      customer_profiles?
+  data_requests_data_requests_resolved_by_user_idTousers                                 data_requests[]                 @relation("data_requests_resolved_by_user_idTousers")
+  data_requests_data_requests_user_idTousers                                             data_requests[]                 @relation("data_requests_user_idTousers")
+  delivery_assignments                                                                   delivery_assignments[]
+  delivery_status_history                                                                delivery_status_history[]
+  email_change_tokens                                                                    email_change_tokens[]
+  notification_preferences                                                               notification_preferences[]
+  notifications                                                                          notifications[]
+  order_status_history                                                                   order_status_history[]
+  orders_orders_cancelled_by_user_idTousers                                              orders[]                        @relation("orders_cancelled_by_user_idTousers")
+  orders_orders_customer_idTousers                                                       orders[]                        @relation("orders_customer_idTousers")
+  password_reset_tokens                                                                  password_reset_tokens[]
+  payments                                                                               payments[]
+  refunds                                                                                refunds[]
+  reviews_reviews_customer_idTousers                                                     reviews[]                       @relation("reviews_customer_idTousers")
+  reviews_reviews_replied_by_user_idTousers                                              reviews[]                       @relation("reviews_replied_by_user_idTousers")
+  store_approval_history                                                                 store_approval_history[]
+  store_members_store_members_invited_by_user_idTousers                                  store_members[]                 @relation("store_members_invited_by_user_idTousers")
+  store_members_store_members_user_idTousers                                             store_members[]                 @relation("store_members_user_idTousers")
+  store_registration_requests_store_registration_requests_applicant_user_idTousers       store_registration_requests[]   @relation("store_registration_requests_applicant_user_idTousers")
+  store_registration_requests_store_registration_requests_reviewed_by_user_idTousers     store_registration_requests[]   @relation("store_registration_requests_reviewed_by_user_idTousers")
+  stores_stores_approved_by_user_idTousers                                               stores[]                        @relation("stores_approved_by_user_idTousers")
+  stores_stores_owner_user_idTousers                                                     stores[]                        @relation("stores_owner_user_idTousers")
+  subscription_history                                                                   subscription_history[]
+  user_roles_user_roles_granted_by_user_idTousers                                        user_roles[]                    @relation("user_roles_granted_by_user_idTousers")
+  user_roles_user_roles_user_idTousers                                                   user_roles[]                    @relation("user_roles_user_idTousers")
+  user_sessions                                                                          user_sessions[]
+
+  @@index([deleted_at])
+  @@index([status])
+}
+
+enum admin_record_type {
+  approval
+  rejection
+  suspension
+  reactivation
+  dispute_resolution
+  subscription_override
+  other
+}
+
+enum campaign_type {
+  promotion
+  coupon
+  banner
+  email
+  push
+  other
+}
+
+enum cart_status {
+  active
+  converted
+  abandoned
+  expired
+}
+
+enum consent_type {
+  terms_of_use
+  privacy_policy
+  marketing
+  location_tracking
+  data_processing
+}
+
+enum courier_document_type {
+  cnh
+  profile_photo
+  other
+}
+
+enum courier_status {
+  pending
+  under_review
+  approved
+  rejected
+  suspended
+}
+
+enum courier_vehicle_type {
+  bicycle
+  motorcycle
+  car
+  other
+}
+
+enum data_request_status {
+  pending
+  in_progress
+  completed
+  rejected
+}
+
+enum data_request_type {
+  access
+  correction
+  deletion
+  portability
+  anonymization
+}
+
+enum delivery_assignment_status {
+  assigned
+  accepted
+  rejected
+  cancelled
+  completed
+}
+
+enum delivery_offer_status {
+  pending
+  accepted
+  declined
+  expired
+  cancelled
+}
+
+enum delivery_status {
+  pending_assignment
+  offered
+  assigned
+  accepted
+  picked_up
+  in_transit
+  delivered
+  failed
+  cancelled
+}
+
+enum discount_type {
+  fixed
+  percentage
+}
+
+enum document_type {
+  cpf
+  cnpj
+}
+
+enum fulfillment_type {
+  delivery
+  pickup
+}
+
+enum mix_style {
+  layered
+  homogeneous
+  not_applicable
+}
+
+enum notification_channel {
+  in_app
+  email
+  sms
+  push
+  websocket
+}
+
+enum notification_status {
+  pending
+  sent
+  delivered
+  read
+  failed
+  cancelled
+}
+
+enum order_status {
+  awaiting_payment
+  received
+  accepted
+  preparing
+  ready
+  out_for_delivery
+  delivered
+  cancelled
+}
+
+enum payment_event_status {
+  received
+  processing
+  processed
+  failed
+  ignored
+}
+
+enum payment_method {
+  pix
+  credit_card
+  debit_card
+  boleto
+  wallet
+  cash
+}
+
+enum payment_status {
+  pending
+  authorized
+  paid
+  failed
+  cancelled
+  refunded
+  partially_refunded
+  chargeback
+}
+
+enum payout_method {
+  pix
+  bank_transfer
+  provider_wallet
+}
+
+enum payout_status {
+  pending
+  active
+  suspended
+}
+
+enum product_kind {
+  acai_tradicional
+  vitamina
+  other
+}
+
+enum recipient_owner_type {
+  store
+  courier
+  platform
+}
+
+enum recipient_status {
+  pending
+  active
+  suspended
+}
+
+enum refund_status {
+  pending
+  approved
+  processed
+  failed
+  cancelled
+}
+
+enum registration_request_status {
+  pending
+  approved
+  rejected
+  withdrawn
+}
+
+enum review_status {
+  published
+  hidden
+  pending_moderation
+}
+
+enum selection_type {
+  single
+  multiple
+}
+
+enum store_courier_status {
+  active
+  suspended
+  removed
+}
+
+enum store_member_status {
+  invited
+  active
+  suspended
+  removed
+}
+
+enum store_status {
+  pending
+  under_review
+  approved
+  suspended
+  rejected
+}
+
+enum straw_policy {
+  never
+  required
+}
+
+enum subscription_interval {
+  monthly
+  yearly
+}
+
+enum subscription_payment_status {
+  pending
+  paid
+  failed
+  refunded
+  cancelled
+}
+
+enum subscription_status {
+  trialing
+  active
+  past_due
+  cancelled
+  expired
+  suspended
+}
+
+enum user_status {
+  active
+  inactive
+  suspended
+}
+
+model email_change_tokens {
+  id         String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  user_id    String    @db.Uuid
+  new_email  String
+  token_hash String    @unique(map: "email_change_tokens_token_hash_unique")
+  expires_at DateTime  @db.Timestamptz(6)
+  used_at    DateTime? @db.Timestamptz(6)
+  created_at DateTime  @default(now()) @db.Timestamptz(6)
+  users      users     @relation(fields: [user_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
+
+  @@index([user_id, expires_at(sort: Desc)], map: "email_change_tokens_user_id_idx")
+}
+
+model login_attempts {
+  id           String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  email        String
+  ip_address   String?  @db.Inet
+  success      Boolean  @default(false)
+  attempted_at DateTime @default(now()) @db.Timestamptz(6)
+
+  @@index([email, attempted_at(sort: Desc)], map: "login_attempts_email_attempted_idx")
+  @@index([ip_address, attempted_at(sort: Desc)], map: "login_attempts_ip_attempted_idx")
+}
