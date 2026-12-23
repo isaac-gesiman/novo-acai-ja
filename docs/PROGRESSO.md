@@ -98,6 +98,12 @@
   - `npm run typecheck` e `npm run build`: sucesso.
   - `npm test` (`auth.e2e-spec.ts`, `security.e2e-spec.ts`, `stores.e2e-spec.ts`, `couriers.e2e-spec.ts`): **51/51 testes E2E aprovados** (4 suítes), incluindo os 15 cenários de entregadores (cadastro válido, cadastro incompleto, documento ausente, documento inválido, aprovação, rejeição, correção, suspensão, reativação, não aprovado tentando ficar online, suspenso tentando receber oferta, entregador próprio acessando outra loja e proteção de documentos privados).
 
+### Publicação inicial — Firebase Hosting (página estática)
+- Configurado o projeto Firebase `novo-acai-ja` (`.firebaserc`, `firebase.json`) com Hosting público em `https://novo-acai-ja.web.app`.
+- Publicada pagina estática de apresentacao em `firebase-public/` (pt-BR, logo oficial, identidade roxa, `404.html`), sem JavaScript, formularios, login, senha, chaves ou credenciais.
+- Cabeçalhos de segurança aplicados no Hosting: CSP com `script-src 'none'`, `X-Content-Type-Options`, `X-Frame-Options`, `Referrer-Policy`, `Permissions-Policy` e `Cache-Control` sem armazenamento para HTML/CSS.
+- Documentado em `docs/DEPLOY-FIREBASE.md`. API NestJS, PostgreSQL e documentos privados ainda não estao hospedados em nuvem (dependem de Cloud Functions/Cloud Run, Cloud SQL e Cloud Storage, com plano Blaze e credenciais do proprietario).
+
 ## Pendências
 - Implementar os módulos de negócio das próximas etapas (catálogo, personalizador, geolocalização, pedidos/entrega, pagamentos/assinaturas, administração, frontend web, Android, notificações, design/SEO, testes finais e implantação).
 - Definir e configurar `DATABASE_URL` do ambiente real do proprietário antes de executar migrações fora do ambiente local.

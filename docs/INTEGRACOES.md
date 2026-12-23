@@ -6,7 +6,12 @@
 - **Desenvolvimento/teste:** sem `SMTP_HOST`, os e-mails são gravados como arquivos JSON em `MAIL_OUTBOX_DIR` (ou na pasta temporária do sistema quando `NODE_ENV` não é `production`). Em produção, a ausência de SMTP faz o envio falhar explicitamente, sem expor tokens em logs ou respostas.
 - **Pendência:** o proprietário deve fornecer as credenciais SMTP reais (host, porta, usuário, senha e remetente verificado) para ativar o envio em produção. Nenhuma credencial foi inventada ou incluída no repositório.
 
-## 2. Serviços previstos para as próximas etapas
+## 5. Firebase Hosting (página estática publicada)
+- **Projeto:** `novo-acai-ja` — https://novo-acai-ja.web.app
+- **Implementação:** `firebase.json`, `.firebaserc` e `firebase-public/` (página estática sem JavaScript, sem login/senha e sem dados sensíveis). Detalhes em `docs/DEPLOY-FIREBASE.md`.
+- **Pendência:** hospedar o frontend real na Etapa 11; para hospedar a API seriam necessários Cloud Functions/Cloud Run + PostgreSQL gerenciado (Cloud SQL ou equivalente) + Cloud Storage para documentos privados, com plano Blaze e credenciais configuradas pelo proprietário.
+
+## 6. Serviços previstos para as próximas etapas
 
 1. **Pagamentos e Assinaturas (Etapa 05):**
    - Provedor a definir/configurar (ex.: Mercado Pago ou equivalente com suporte a assinaturas de lojas e pagamentos de pedidos).

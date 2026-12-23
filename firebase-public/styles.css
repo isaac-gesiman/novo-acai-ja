@@ -1,0 +1,262 @@
+:root {
+  --roxo-escuro: #2e0a4a;
+  --roxo: #5b1a8c;
+  --roxo-claro: #7c3fb0;
+  --lilas: #f4ecfb;
+  --lilas-borda: #e2d3f2;
+  --texto: #241a2e;
+  --texto-suave: #5b4d69;
+  --branco: #ffffff;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  margin: 0;
+  font-family: "Segoe UI", "Trebuchet MS", system-ui, sans-serif;
+  color: var(--texto);
+  background: var(--branco);
+  line-height: 1.55;
+}
+
+img {
+  max-width: 100%;
+  height: auto;
+}
+
+.container {
+  width: min(1080px, calc(100% - 40px));
+  margin: 0 auto;
+}
+
+.topo {
+  background: var(--roxo-escuro);
+  color: var(--branco);
+  padding: 14px 0;
+}
+
+.topo-conteudo {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.topo-logo {
+  border-radius: 12px;
+  background: var(--branco);
+  padding: 4px;
+}
+
+.topo-nome {
+  font-size: 1.15rem;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+}
+
+.hero {
+  background:
+    radial-gradient(circle at 85% 20%, rgba(124, 63, 176, 0.45), transparent 45%),
+    linear-gradient(135deg, var(--roxo-escuro), var(--roxo));
+  color: var(--branco);
+  padding: 84px 0 92px;
+}
+
+.hero-conteudo {
+  max-width: 760px;
+}
+
+.selo {
+  display: inline-block;
+  margin: 0 0 18px;
+  padding: 6px 14px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.14);
+  border: 1px solid rgba(255, 255, 255, 0.28);
+  font-size: 0.85rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+}
+
+.hero h1 {
+  margin: 0 0 18px;
+  font-size: clamp(2rem, 5vw, 3.3rem);
+  line-height: 1.12;
+}
+
+.hero-texto {
+  margin: 0 0 30px;
+  font-size: 1.1rem;
+  color: #ece0f7;
+  max-width: 620px;
+}
+
+.hero-acoes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.botao {
+  display: inline-block;
+  padding: 12px 22px;
+  border-radius: 10px;
+  font-weight: 700;
+  text-decoration: none;
+  transition: transform 0.15s ease, background 0.15s ease;
+}
+
+.botao:hover {
+  transform: translateY(-1px);
+}
+
+.botao.primario {
+  background: var(--branco);
+  color: var(--roxo-escuro);
+}
+
+.botao.primario:hover {
+  background: var(--lilas);
+}
+
+.botao.secundario {
+  color: var(--branco);
+  border: 1px solid rgba(255, 255, 255, 0.55);
+}
+
+.botao.secundario:hover {
+  background: rgba(255, 255, 255, 0.12);
+}
+
+.recursos {
+  padding: 72px 0;
+  background: var(--branco);
+}
+
+.recursos h2,
+.lojistas h2 {
+  margin: 0 0 26px;
+  font-size: clamp(1.5rem, 3vw, 2.1rem);
+  color: var(--roxo-escuro);
+}
+
+.grade {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: 20px;
+}
+
+.cartao {
+  background: var(--lilas);
+  border: 1px solid var(--lilas-borda);
+  border-radius: 16px;
+  padding: 24px;
+}
+
+.cartao h3 {
+  margin: 0 0 10px;
+  font-size: 1.1rem;
+  color: var(--roxo);
+}
+
+.cartao p {
+  margin: 0;
+  color: var(--texto-suave);
+}
+
+.lojistas {
+  background: var(--lilas);
+  padding: 72px 0;
+}
+
+.lojistas-conteudo {
+  display: grid;
+  grid-template-columns: 1.4fr 1fr;
+  gap: 32px;
+  align-items: center;
+}
+
+.lojistas p {
+  margin: 0;
+  color: var(--texto-suave);
+}
+
+.lojistas-destaque {
+  background: var(--branco);
+  border: 1px solid var(--lilas-borda);
+  border-radius: 16px;
+  padding: 24px;
+  text-align: center;
+  color: var(--roxo-escuro);
+}
+
+.lojistas-destaque p {
+  margin: 4px 0;
+  color: var(--texto);
+  font-size: 1.05rem;
+}
+
+.lojistas-destaque .observacao {
+  margin-top: 12px;
+  font-size: 0.9rem;
+  color: var(--texto-suave);
+}
+
+.rodape {
+  background: var(--roxo-escuro);
+  color: #dccbea;
+  padding: 24px 0;
+  font-size: 0.92rem;
+}
+
+.rodape p {
+  margin: 0;
+}
+
+.nao-encontrado {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  padding: 32px;
+  text-align: center;
+  background: var(--lilas);
+}
+
+.nao-encontrado img {
+  border-radius: 14px;
+  background: var(--branco);
+  padding: 4px;
+}
+
+.nao-encontrado h1 {
+  margin: 0;
+  color: var(--roxo-escuro);
+}
+
+.nao-encontrado p {
+  margin: 0 0 8px;
+  color: var(--texto-suave);
+}
+
+.nao-encontrado .botao.primario {
+  background: var(--roxo);
+  color: var(--branco);
+}
+
+@media (max-width: 760px) {
+  .hero {
+    padding: 64px 0 72px;
+  }
+
+  .lojistas-conteudo {
+    grid-template-columns: 1fr;
+  }
+}
