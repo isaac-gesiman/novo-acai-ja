@@ -74,6 +74,11 @@ pnpm-debug.log*
 *~
 *.local
 
+# Firebase (credenciais e artefatos locais)
+.firebase/
+firebase-debug.log*
+*firebase-adminsdk*.json
+
 # Sistema operacional e editores
 .DS_Store
 Thumbs.db
