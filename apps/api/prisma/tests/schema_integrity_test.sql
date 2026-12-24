@@ -38,8 +38,8 @@ BEGIN
   WHERE table_schema = 'public'
     AND table_type = 'BASE TABLE'
     AND table_name NOT IN ('spatial_ref_sys', '_prisma_migrations');
-  IF v_count <> 77 THEN
-    RAISE EXCEPTION 'FALHA [estrutura]: esperadas 77 tabelas de domínio, encontradas %', v_count;
+  IF v_count <> 78 THEN
+    RAISE EXCEPTION 'FALHA [estrutura]: esperadas 78 tabelas de domínio, encontradas %', v_count;
   END IF;
 
   IF EXISTS (
@@ -242,6 +242,53 @@ SELECT pg_temp.assert_fails(
     VALUES ('30000000-0000-0000-0000-000000000001', '10000000-0000-0000-0000-000000000001',
             '50000000-0000-0000-0000-000000000002')$$,
   '23503', 'produto não pode usar ingrediente de outra loja'
+);
+
+INSERT INTO ingredient_variants (
+  id, store_id, ingredient_id, variant_key, name, price_delta_cents, texture_file
+) VALUES (
+  '51000000-0000-0000-0000-000000000001', '10000000-0000-0000-0000-000000000001',
+  '50000000-0000-0000-0000-000000000001', 'inteira', 'Banana inteira', 100, 'banana-inteira.png'
+);
+
+SELECT pg_temp.assert_fails(
+  $$INSERT INTO ingredient_variants (
+      store_id, ingredient_id, variant_key, name, price_delta_cents
+    ) VALUES (
+      '10000000-0000-0000-0000-000000000001', '50000000-0000-0000-0000-000000000001',
+      'rodela', 'Banana em rodelas', -1
+    )$$,
+  '23514', 'variante de ingrediente não pode ter preço adicional negativo'
+);
+
+SELECT pg_temp.assert_fails(
+  $$INSERT INTO ingredient_variants (
+      store_id, ingredient_id, variant_key, name
+    ) VALUES (
+      '10000000-0000-0000-0000-000000000001', '50000000-0000-0000-0000-000000000001',
+      'Inteira', 'Banana Inteira Duplicada'
+    )$$,
+  '23514', 'chave de variante deve ser minúscula'
+);
+
+SELECT pg_temp.assert_fails(
+  $$INSERT INTO ingredient_variants (
+      store_id, ingredient_id, variant_key, name
+    ) VALUES (
+      '10000000-0000-0000-0000-000000000001', '50000000-0000-0000-0000-000000000002',
+      'rodela', 'Banana em rodelas'
+    )$$,
+  '23503', 'variante não pode usar ingrediente de outra loja'
+);
+
+SELECT pg_temp.assert_fails(
+  $$INSERT INTO ingredient_variants (
+      store_id, ingredient_id, variant_key, name
+    ) VALUES (
+      '10000000-0000-0000-0000-000000000001', '50000000-0000-0000-0000-000000000001',
+      'inteira', 'Outra Banana'
+    )$$,
+  '23505', 'chave de variante é única por ingrediente'
 );
 
 SELECT pg_temp.assert_fails(

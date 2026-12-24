@@ -366,6 +366,10 @@ export class StorePanelService {
             straw_policy: strawPolicy,
             mix_style: mixStyle,
             base_price_cents: BigInt(dto.basePriceCents ?? 0),
+            requires_customizer: dto.requiresCustomizer ?? false,
+            is_active: dto.isActive ?? true,
+            is_available: dto.isAvailable ?? true,
+            sort_order: dto.sortOrder ?? 0,
           },
         });
         await this.auditService.log({
@@ -422,10 +426,43 @@ export class StorePanelService {
       before.description = product.description;
       after.description = data.description;
     }
+    if (dto.productKind !== undefined) {
+      data.product_kind = dto.productKind;
+      const nextStrawPolicy =
+        dto.productKind === 'acai_tradicional'
+          ? 'never'
+          : dto.productKind === 'vitamina'
+            ? 'required'
+            : 'never';
+      const nextMixStyle =
+        dto.productKind === 'acai_tradicional'
+          ? 'layered'
+          : dto.productKind === 'vitamina'
+            ? 'homogeneous'
+            : 'not_applicable';
+      data.straw_policy = nextStrawPolicy;
+      data.mix_style = nextMixStyle;
+      before.productKind = product.product_kind;
+      before.strawPolicy = product.straw_policy;
+      before.mixStyle = product.mix_style;
+      after.productKind = dto.productKind;
+      after.strawPolicy = nextStrawPolicy;
+      after.mixStyle = nextMixStyle;
+    }
     if (dto.basePriceCents !== undefined) {
       data.base_price_cents = BigInt(dto.basePriceCents);
       before.basePriceCents = cents(product.base_price_cents);
       after.basePriceCents = dto.basePriceCents;
+    }
+    if (dto.requiresCustomizer !== undefined) {
+      data.requires_customizer = dto.requiresCustomizer;
+      before.requiresCustomizer = product.requires_customizer;
+      after.requiresCustomizer = dto.requiresCustomizer;
+    }
+    if (dto.sortOrder !== undefined) {
+      data.sort_order = dto.sortOrder;
+      before.sortOrder = product.sort_order;
+      after.sortOrder = dto.sortOrder;
     }
     if (dto.isActive !== undefined) {
       data.is_active = dto.isActive;
@@ -577,8 +614,10 @@ export class StorePanelService {
     straw_policy: string;
     mix_style: string;
     base_price_cents: bigint;
+    requires_customizer: boolean;
     is_active: boolean;
     is_available: boolean;
+    sort_order: number;
     created_at: Date;
     updated_at: Date;
   }) {
@@ -593,8 +632,10 @@ export class StorePanelService {
       strawPolicy: product.straw_policy,
       mixStyle: product.mix_style,
       basePriceCents: cents(product.base_price_cents),
+      requiresCustomizer: product.requires_customizer,
       isActive: product.is_active,
       isAvailable: product.is_available,
+      sortOrder: product.sort_order,
       createdAt: product.created_at,
       updatedAt: product.updated_at,
     };

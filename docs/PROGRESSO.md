@@ -8,7 +8,8 @@
 - **Etapa 04 — Autorização, Isolamento e Auditoria:** Concluída.
 - **Etapa 05 — Cadastro e Gerenciamento de Lojas:** Concluída.
 - **Etapa 06 — Cadastro, Documentação e Aprovação de Entregadores:** Concluída.
-- **Etapas 07 a 15:** Pendentes.
+- **Etapa 07 — Catálogo e Ingredientes:** Concluída.
+- **Etapas 08 a 15:** Pendentes.
 
 ## Detalhamento
 
@@ -98,6 +99,20 @@
   - `npm run typecheck` e `npm run build`: sucesso.
   - `npm test` (`auth.e2e-spec.ts`, `security.e2e-spec.ts`, `stores.e2e-spec.ts`, `couriers.e2e-spec.ts`): **51/51 testes E2E aprovados** (4 suítes), incluindo os 15 cenários de entregadores (cadastro válido, cadastro incompleto, documento ausente, documento inválido, aprovação, rejeição, correção, suspensão, reativação, não aprovado tentando ficar online, suspenso tentando receber oferta, entregador próprio acessando outra loja e proteção de documentos privados).
 
+### Etapa 07 — Catálogo e Ingredientes (Concluída)
+- Criada a migração `20261223000100_ingredient_variants` (13 migrações no total): tabela `ingredient_variants` com chave minúscula, preço adicional em centavos, textura, disponibilidade, unicidade por ingrediente, FK composta por loja e trigger de atualização; total de **78 tabelas**.
+- Implementado o módulo `catalog` (`CatalogModule`, `CatalogService`, `CatalogConfigService`, controllers público/loja/produtos e DTOs validados) integrado ao `AppModule`.
+- Catálogo de referência gerado por `apps/api/scripts/generate-catalog-reference.js` a partir de `manifesto.json` + `variantes.json`: **143 ingredientes, 213 variantes, 10 categorias, 4 modelos de produto e 9 tamanhos sugeridos**. A importação cria itens inativos/indisponíveis com preço zero e `allergens: []`, é idempotente, aceita `slugs` opcionais e não sobrescreve a configuração da loja.
+- Entregues CRUDs e regras de servidor para categorias de produto, ingredientes (alergênicos declarados pela loja, sem inferência por marca), variantes de ingredientes, produtos (canudo/mistura por tipo), tamanhos com preços em centavos e padrão único, variações de produto, vínculos produto-ingrediente, etapas/grupos/opções de personalização, vínculos de grupos ao produto e limites por tamanho.
+- Entregue catálogo público (`/api/catalog/reference`, `/api/catalog/ingredient-categories` e `/api/stores/public/:slug/catalog`), expondo apenas loja aprovada, habilitada e não excluída e itens ativos/disponíveis, sem dados internos.
+- Aplicado isolamento por loja com retorno `404` e auditoria `security.cross_store_access_denied`; permissões granulares de leitura/gerenciamento e negações auditadas; mutações registradas em `audit_logs`; exclusões protegidas para recursos em uso.
+- Documentação atualizada: `docs/etapas/07-catalogo-e-ingredientes.md`, `docs/BANCO-DE-DADOS.md`, `docs/DECISOES-TECNICAS.md`, `docs/ARQUITETURA.md`, `docs/ASSETS.md` e `docs/INTEGRACOES.md`.
+- **Testes executados (todos aprovados):**
+  - `prisma migrate status` (13 migrações), `prisma migrate diff` sem diferenças, `seed.sql` (5 papéis, 42 permissões, 80 vínculos, 10 categorias) e `schema_integrity_test.sql` (78 tabelas, incluindo testes de `ingredient_variants`).
+  - `npm run typecheck` e `npm run build`: sucesso.
+  - `npm test`: **63/63 testes E2E aprovados** em 5 suítes, incluindo 12 cenários de `catalog.e2e-spec.ts`.
+- **Pendências:** montador visual/frontend (Prompt 07 / Etapa 11), fotos reais de marcas somente com autorização e revisão de direitos; credenciais/Firebase Blaze continuam sob responsabilidade do proprietário.
+
 ### Publicação inicial — Firebase Hosting (página estática)
 - Configurado o projeto Firebase `novo-acai-ja` (`.firebaserc`, `firebase.json`) com Hosting público em `https://novo-acai-ja.web.app`.
 - Publicada pagina estática de apresentacao em `firebase-public/` (pt-BR, logo oficial, identidade roxa, `404.html`), sem JavaScript, formularios, login, senha, chaves ou credenciais.
@@ -105,7 +120,7 @@
 - Documentado em `docs/DEPLOY-FIREBASE.md`. API NestJS, PostgreSQL e documentos privados ainda não estao hospedados em nuvem (dependem de Cloud Functions/Cloud Run, Cloud SQL e Cloud Storage, com plano Blaze e credenciais do proprietario).
 
 ## Pendências
-- Implementar os módulos de negócio das próximas etapas (catálogo, personalizador, geolocalização, pedidos/entrega, pagamentos/assinaturas, administração, frontend web, Android, notificações, design/SEO, testes finais e implantação).
+- Implementar os módulos de negócio das próximas etapas (personalizador visual, geolocalização, pedidos/entrega, pagamentos/assinaturas, administração, frontend web, Android, notificações, design/SEO, testes finais e implantação).
 - Definir e configurar `DATABASE_URL` do ambiente real do proprietário antes de executar migrações fora do ambiente local.
 - Configurar SMTP real para envio de e-mails transacionais em produção (credenciais pendentes em `docs/INTEGRACOES.md`); em desenvolvimento/teste os e-mails vão para caixa de saída JSON local.
 - Definir política de retenção/limpeza de `login_attempts`, sessões expiradas, `courier_locations` e documentos privados de entregadores (o prazo já é gravado em `retention_until`/`expires_at`, mas falta rotina automática de exclusão), além de rotina de backup/restauração.

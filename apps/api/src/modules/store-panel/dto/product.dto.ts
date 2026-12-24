@@ -45,6 +45,24 @@ export class CreateProductDto {
   @IsOptional()
   @IsUUID('4')
   categoryId?: string;
+
+  @IsOptional()
+  @IsBoolean()
+  requiresCustomizer?: boolean;
+
+  @IsOptional()
+  @IsBoolean()
+  isActive?: boolean;
+
+  @IsOptional()
+  @IsBoolean()
+  isAvailable?: boolean;
+
+  @IsOptional()
+  @IsInt()
+  @Min(0)
+  @Max(100_000)
+  sortOrder?: number;
 }
 
 export class UpdateProductDto {
@@ -60,10 +78,18 @@ export class UpdateProductDto {
   description?: string;
 
   @IsOptional()
+  @IsIn(PRODUCT_KINDS)
+  productKind?: (typeof PRODUCT_KINDS)[number];
+
+  @IsOptional()
   @IsInt()
   @Min(0)
   @Max(100_000_000)
   basePriceCents?: number;
+
+  @IsOptional()
+  @IsBoolean()
+  requiresCustomizer?: boolean;
 
   @IsOptional()
   @IsBoolean()
@@ -72,6 +98,12 @@ export class UpdateProductDto {
   @IsOptional()
   @IsBoolean()
   isAvailable?: boolean;
+
+  @IsOptional()
+  @IsInt()
+  @Min(0)
+  @Max(100_000)
+  sortOrder?: number;
 
   @IsOptional()
   @IsUUID('4')

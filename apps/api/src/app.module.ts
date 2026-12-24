@@ -18,6 +18,7 @@ import { StoresModule } from './modules/stores/stores.module';
 import { StorePanelModule } from './modules/store-panel/store-panel.module';
 import { CouriersModule } from './modules/couriers/couriers.module';
 import { CustomerOrdersModule } from './modules/customer-orders/customer-orders.module';
+import { CatalogModule } from './modules/catalog/catalog.module';
 import { JwtAuthGuard } from './common/guards/jwt-auth.guard';
 import { PermissionsGuard } from './common/guards/permissions.guard';
 import { StoreAccessGuard } from './common/guards/store-access.guard';
@@ -61,6 +62,7 @@ import { AllExceptionsFilter } from './common/filters/all-exceptions.filter';
     StorePanelModule,
     CouriersModule,
     CustomerOrdersModule,
+    CatalogModule,
     HealthModule,
   ],
   providers: [

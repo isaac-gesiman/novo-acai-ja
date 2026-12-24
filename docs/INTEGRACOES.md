@@ -33,3 +33,8 @@
    - **Recebimentos de entregadores:** dados de Pix/transferência são armazenados mascarados e o painel exibe ganhos acumulados; repasses e splits reais dependem do provedor de pagamentos definido para a etapa financeira.
    - **Retenção de documentos:** o prazo de 5 anos é gravado em `retention_until`; falta rotina agendada de exclusão física e política formal de retenção/backup.
    - **Pendência:** credenciais/contratos de integração e definição formal da política de retenção pelo proprietário.
+
+## 7. Catálogo e Ingredientes (Etapa 07 — sem integração externa nova)
+- **Implementação:** catálogo de referência gerado localmente a partir de `assets/texturas_novo_acai_ja_atualizadas/` e persistência/configuração por loja no PostgreSQL; catálogo público servido pela própria API.
+- **Sem credenciais pendentes:** a etapa não depende de provedores externos, mapas, pagamentos ou serviços de mídia.
+- **Pendência de direitos:** fotos reais de produtos/marcas e uso comercial de nomes de terceiros exigem autorização/revisão do proprietário; as texturas atuais são prototípicas.

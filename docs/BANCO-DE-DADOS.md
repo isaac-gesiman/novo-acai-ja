@@ -1,12 +1,12 @@
 # Banco de Dados — Novo Açaí Já
 
-## 1. Estado Atual (Etapas 02 a 06 concluídas)
+## 1. Estado Atual (Etapas 02 a 07 concluídas)
 
-O banco foi modelado e implementado em PostgreSQL 17 + PostGIS, com Prisma ORM 6.19.3 e migrações SQL versionadas. As Etapas 03 a 06 adicionaram migrações de endurecimento da autenticação, autorização/auditoria, cadastro de lojas e cadastro/aprovação de entregadores.
+O banco foi modelado e implementado em PostgreSQL 17 + PostGIS, com Prisma ORM 6.19.3 e migrações SQL versionadas. As Etapas 03 a 07 adicionaram migrações de endurecimento da autenticação, autorização/auditoria, cadastro de lojas, cadastro/aprovação de entregadores e variantes de ingredientes do catálogo.
 
 - **Local dos arquivos:** `apps/api/prisma/`
-- **Schema Prisma:** `apps/api/prisma/schema.prisma` (77 tabelas de domínio, tipos enumerados e relações)
-- **Migrações:** `apps/api/prisma/migrations/` (12 migrações versionadas, aplicadas em ordem)
+- **Schema Prisma:** `apps/api/prisma/schema.prisma` (78 tabelas de domínio, tipos enumerados e relações)
+- **Migrações:** `apps/api/prisma/migrations/` (13 migrações versionadas, aplicadas em ordem)
 - **Dados de referência:** `apps/api/prisma/seed.sql` (idempotente)
 - **Testes SQL:** `apps/api/prisma/tests/schema_integrity_test.sql`
 - **Variáveis de ambiente de exemplo:** `apps/api/.env.example` (sem credenciais reais)
@@ -67,8 +67,9 @@ Observação: o script de teste SQL roda dentro de uma transação e faz `ROLLBA
 | 010 | `20261222001000_authorization_audit_hardening` | Colunas `result` e `reason` em `audit_logs`, 17 novas permissões granulares (42 no total) e ajuste de permissões padrão de `store_employee` |
 | 011 | `20261222001100_store_onboarding_and_approval` | Estado `under_review` em `store_status`, `whatsapp`/`responsible_name`/`correction_notes` em `stores`, `location` opcional em `store_addresses` e `action` em `store_approval_history` |
 | 012 | `20261222001200_courier_onboarding_and_approval` | Estado `under_review` em `courier_status`, campos `whatsapp`, `birth_date`, `address`, `work_mode`, `correction_notes` e `motofrete_compliance` em `courier_profiles`, `cnh_number`/`cnh_category` opcionais no cadastro inicial, regra de disponibilidade apenas para aprovados e `action` em `courier_approval_history` |
+| 013 | `20261223000100_ingredient_variants` | Tabela `ingredient_variants` por loja/ingrediente com chave minúscula, preço adicional em centavos, textura, disponibilidade, unicidade por ingrediente, FK composta de isolamento e trigger de `updated_at` |
 
-## 4. Tabelas Implementadas (77)
+## 4. Tabelas Implementadas (78)
 
 ### 4.1 Usuários, permissões e LGPD (11)
 - `users`: cadastro, e-mail normalizado em minúsculas, hash de senha, avatar, status, verificação, data da última alteração de senha e exclusão lógica.
@@ -112,10 +113,11 @@ Observação: o script de teste SQL roda dentro de uma transação e faz `ROLLBA
 - `courier_approval_history`: histórico imutável de decisões (submissão, análise, aprovação, rejeição, correções, suspensão, reativação), com estado anterior, novo estado, ação, motivo e responsável.
 - `store_couriers`: vínculo entre entregadores e lojas (modalidade de entregador próprio).
 
-### 4.5 Catálogo, ingredientes e personalizador (13)
+### 4.5 Catálogo, ingredientes e personalizador (14)
 - `ingredient_categories`: categorias globais de ingredientes (10 categorias de referência no seed).
 - `product_categories`: categorias de produtos por loja.
-- `ingredients`: ingredientes por loja, com alergênicos declarados pela loja (`text[]`).
+- `ingredients`: ingredientes por loja, com alergênicos declarados pela ficha técnica da loja (`text[]`, sem inferência automática por marca).
+- `ingredient_variants`: variantes por ingrediente e loja (chave minúscula, nome, acréscimo em centavos, textura, disponibilidade, atividade e ordem), com unicidade de chave/nome por ingrediente e FK composta de loja.
 - `products`: produtos por loja, tipo (`acai_tradicional`, `vitamina`, `other`), regra de canudo e estilo de mistura.
 - `product_images`: imagens públicas dos produtos.
 - `product_sizes`: tamanhos e volumes em ml, preço em centavos e padrão por produto.
@@ -168,6 +170,7 @@ Observação: o script de teste SQL roda dentro de uma transação e faz `ROLLBA
 ## 5. Relacionamentos e Regras Relevantes no Banco
 
 - **Regra do açaí e da vitamina:** `CHECK` em `products` impede `acai_tradicional` com canudo e exige que `vitamina` use canudo e mistura homogênea.
+- **Variantes de ingredientes:** `CHECK` impede preço adicional negativo, `variant_key` em minúsculas e unicidade de chave/nome por ingrediente, com FK composta impedindo vínculo entre lojas.
 - **Pedido consistente:** `CHECK` garante `total_cents = subtotal_cents - discount_cents + delivery_fee_cents`, desconto menor ou igual ao subtotal e endereço obrigatório para entrega.
 - **Itens consistentes:** `CHECK` garante `unit_total_cents = unit_base_price_cents + customizations_unit_total_cents` e `line_total_cents = unit_total_cents * quantity`.
 - **Um padrão por contexto:** índices únicos parciais garantem um endereço padrão por cliente, um endereço principal por loja, um tamanho padrão por produto, uma imagem principal por produto, um veículo ativo por entregador, uma conta financeira padrão por loja e uma assinatura vigente por loja.
@@ -189,33 +192,35 @@ Observação: o script de teste SQL roda dentro de uma transação e faz `ROLLBA
 
 O seed não cria usuários, lojas, produtos nem credenciais. O primeiro `SUPER_ADMIN` deve ser criado pelo script `npm run auth:bootstrap-admin` com variáveis de ambiente (`BOOTSTRAP_ADMIN_EMAIL`, `BOOTSTRAP_ADMIN_PASSWORD`, `BOOTSTRAP_ADMIN_NAME`).
 
-## 7. Testes Executados (Etapas 02 e 03)
+## 7. Testes Executados (Etapas 02 a 07)
 
 Ambiente de validação: PostgreSQL 17.10 com PostGIS 3.7.0, Node.js 22.24.0 e Prisma 6.19.3.
 
 - `npx prisma validate`: schema válido.
-- `npx prisma migrate deploy` em banco vazio: 9 migrações aplicadas com sucesso.
+- `npx prisma migrate deploy` em banco vazio: 13 migrações aplicadas com sucesso (incluindo `20261223000100_ingredient_variants`).
 - Segunda execução de `npx prisma migrate deploy`: nenhuma migração pendente.
 - `npx prisma migrate status`: banco atualizado.
 - `npx prisma generate`: Prisma Client gerado com sucesso.
 - `npx prisma migrate diff --from-url ... --to-schema-datamodel prisma/schema.prisma --exit-code`: "No difference detected".
-- Seed executado sem duplicação: 5 papéis, 25 permissões, 49 vínculos papel-permissão, 10 categorias e 2 planos.
+- Seed executado sem duplicação: 5 papéis, 42 permissões, 80 vínculos papel-permissão, 10 categorias e 2 planos.
 - `schema_integrity_test.sql`: todos os testes passaram (transação revertida ao final), cobrindo:
-  - 77 tabelas de domínio, PostGIS habilitado e todas as 35 colunas `*_cents` como `BIGINT`;
+  - 78 tabelas de domínio, PostGIS habilitado e todas as 35 colunas `*_cents` como `BIGINT`;
   - dados do seed e preços dos planos;
   - e-mail minúsculo, preço negativo, regra de canudo do açaí e da vitamina;
-  - bloqueio de referências entre lojas em produto/categoria, produto/ingrediente e item/pedido;
+  - bloqueio de referências entre lojas em produto/categoria, produto/ingrediente, item/pedido e variantes de ingredientes;
+  - preço adicional negativo, chave minúscula e unicidade de variantes de ingredientes;
   - consistência de totais de pedido, desconto, endereço de entrega, item, cupom e avaliação;
   - unicidade de endereço padrão, carrinho ativo, assinatura vigente e evento de pagamento;
   - preservação do snapshot do pedido após alteração do preço do produto e bloqueio de alteração/exclusão de pedidos, itens, personalizações, históricos, cupons usados e auditoria;
   - GPS permitido somente em entrega ativa com entregador responsável e bloqueado após finalização, antes do aceite e com loja errada;
   - consulta espacial PostGIS (`ST_Covers`) e trigger de `updated_at`.
 - `npm run test:auth` (Jest + Supertest contra PostgreSQL real): 24/24 cenários E2E aprovados, cobrindo cadastro, login, sessões, rotação/reutilização de refresh token, logout, expiração, bloqueio por tentativas, recuperação de senha, atualização de perfil, alteração de senha/e-mail, encerramento de conta, autorização, múltiplos perfis e proteção do último `SUPER_ADMIN` ativo.
+- `npm test` (Etapas 03 a 07): **63/63 testes E2E aprovados** em 5 suítes (`auth`, `security`, `stores`, `couriers`, `catalog`), incluindo 12 cenários de catálogo/ingredientes/personalização contra PostgreSQL real.
 
 ## 8. Pendências e Limitações Conhecidas
 
-- RLS (Row Level Security) não foi habilitado; o isolamento por loja continua dependendo de `store_id` obrigatório, FKs compostas e filtros no backend a serem implementados nos módulos de negócio (a autenticação e os guards globais de permissão já estão ativos).
+- RLS (Row Level Security) não foi habilitado; o isolamento por loja depende de `store_id` obrigatório, FKs compostas e filtros no backend já implementados nos módulos de catálogo, lojas, entregadores e painéis.
 - O schema Prisma não representa `CHECK`, índices parciais, triggers e o tipo exato de `geography`; essas regras vivem nas migrações SQL e devem ser preservadas em alterações futuras.
-- Os módulos de negócio (lojas, entregadores, catálogo, pedidos, pagamentos etc.) ainda não foram implementados; a Etapa 03 entregou autenticação, usuários, e-mail, auditoria e health.
+- Os módulos de negócio das etapas seguintes (montador visual, pedidos, pagamentos, entregas, notificações externas, frontend etc.) ainda não foram implementados; as Etapas 03 a 07 entregaram autenticação/usuários, autorização/auditoria, lojas, entregadores e catálogo/ingredientes.
 - Limpeza automática de `login_attempts`, sessões expiradas, `courier_locations` expiradas e de documentos de entregadores conforme `retention_until`/`expires_at` depende de job/rotina a implementar nas próximas etapas.
 - Nenhuma migração foi executada em banco de produção; o proprietário deverá fornecer a `DATABASE_URL` do ambiente real.

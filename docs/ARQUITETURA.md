@@ -43,8 +43,8 @@ Cada módulo possui responsabilidade única, controllers, services, DTOs e teste
 - **stores:** Cadastro de lojas, aprovação administrativa, horários, taxa e área de entrega. **Implementado na Etapa 05** (`apps/api/src/modules/stores/`, incluindo `AdminStoresController`).
 - **store-members:** Funcionários vinculados à loja e suas permissões.
 - **couriers:** Cadastro de entregadores (CNH + foto de perfil), aprovação, disponibilidade. **Implementado na Etapa 06** (`apps/api/src/modules/couriers/`, incluindo `AdminCouriersController`).
-- **catalog / products / ingredients:** Produtos, tamanhos (incluindo familiares), grupos de adicionais, ingredientes, preços por loja e alergênicos.
-- **customizer:** Regras de montagem visual (açaí sem canudo, vitamina com canudo, preenchimento progressivo).
+- **catalog / products / ingredients:** Produtos, tamanhos (incluindo familiares), grupos de adicionais, ingredientes, preços por loja e alergênicos. **Backend implementado na Etapa 07** (`apps/api/src/modules/catalog/`): categorias, produtos, tamanhos, variações, ingredientes e variantes, etapas/grupos/opções, vínculos produto-ingrediente/grupo, limites por tamanho e catálogo público/referência. Detalhes em `docs/etapas/07-catalogo-e-ingredientes.md`.
+- **customizer:** Regras de montagem visual (açaí sem canudo, vitamina com canudo, preenchimento progressivo). **Regras de negócio do catálogo entregues na Etapa 07**; montador visual e interface ficam para o Prompt 07 / Etapa 11.
 - **cart:** Carrinho isolado por loja.
 - **orders:** Criação, validação de preços no servidor, snapshot de itens, máquina de estados e histórico.
 - **payments:** Pagamentos de pedidos, validação de webhooks, idempotência e conciliação.
@@ -69,6 +69,7 @@ Cada módulo possui responsabilidade única, controllers, services, DTOs e teste
 - **Autenticação e autorização (Etapa 03):** rotas sob `/api`, health público, guard global de sessão consultando o banco, permissões granulares por papel, proteção do último `SUPER_ADMIN` ativo, bootstrap administrativo somente por variáveis de ambiente e testes E2E com PostgreSQL real (`apps/api/test/auth.e2e-spec.ts`). Detalhes em `docs/etapas/03-autenticacao.md`.
 - **Isolamento, auditoria e armazenamento privado (Etapa 04):** `StoreAccessGuard`, `PrivateStorageService`, auditoria imutável com resultado/motivo e download autenticado de documentos privados. Detalhes em `docs/etapas/04-autorizacao-e-auditoria.md`.
 - **Cadastro e aprovação de lojas e entregadores (Etapas 05 e 06):** validações e transições de estado no servidor, aprovação administrativa com histórico imutável, disponibilidade de entregador separada da aprovação, restrição por loja para entregador exclusivo e documentos privados (CNH e foto de perfil) com retenção definida e sem URL pública. Detalhes em `docs/etapas/05-cadastro-e-gestao-de-lojas.md` e `docs/etapas/06-cadastro-aprovacao-entregadores.md`.
+- **Catálogo e ingredientes (Etapa 07):** persistência relacional por loja com preços em centavos, variantes de ingredientes, grupos/opções/limites por tamanho, importação idempotente do catálogo de referência, catálogo público filtrado por loja aprovada/habilitada e itens ativos/disponíveis, isolamento com `404`/auditoria e trilha completa em `audit_logs`. Detalhes em `docs/etapas/07-catalogo-e-ingredientes.md`.
 - **Armazenamento:**
   - *Público:* Logos, imagens de lojas/produtos e texturas.
   - *Privado:* CNH, documentos de entregadores/lojas e comprovantes administrativos (nunca em diretórios públicos; acesso via URL assinada ou endpoint autenticado com verificação de papel).
