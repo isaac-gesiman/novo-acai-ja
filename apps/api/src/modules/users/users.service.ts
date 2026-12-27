@@ -503,6 +503,93 @@ export class UsersService {
     return { user: toPublicUser(updated) };
   }
 
+  async listStoreInvitations(userId: string) {
+    const invitations = await this.prisma.store_members.findMany({
+      where: { user_id: userId, status: 'invited' },
+      orderBy: { created_at: 'desc' },
+      include: {
+        stores: { select: { id: true, name: true, slug: true } },
+        store_roles: {
+          include: {
+            store_role_permissions: { include: { permissions: true } },
+          },
+        },
+      },
+    });
+    return {
+      items: invitations.map((inv) => ({
+        memberId: inv.id,
+        storeId: inv.store_id,
+        storeName: inv.stores.name,
+        storeSlug: inv.stores.slug,
+        status: inv.status,
+        role: {
+          id: inv.store_roles.id,
+          slug: inv.store_roles.slug,
+          name: inv.store_roles.name,
+          permissions: inv.store_roles.store_role_permissions
+            .map((p) => p.permissions.slug)
+            .sort(),
+        },
+        invitedAt: inv.created_at,
+      })),
+    };
+  }
+
+  async respondToStoreInvitation(
+    userId: string,
+    memberId: string,
+    accept: boolean,
+    ip: string | null,
+    userAgent: string | null,
+  ) {
+    const member = await this.prisma.store_members.findUnique({
+      where: { id: memberId },
+      include: {
+        stores: { select: { id: true, name: true } },
+        store_roles: { select: { id: true, slug: true, name: true } },
+      },
+    });
+    if (!member || member.user_id !== userId) {
+      throw new NotFoundException('Convite não encontrado.');
+    }
+    if (member.status !== 'invited') {
+      throw new BadRequestException('Este convite já foi respondido ou não está pendente.');
+    }
+
+    const nextStatus = accept ? 'active' : 'removed';
+    const updated = await this.prisma.$transaction(async (tx) => {
+      const saved = await tx.store_members.update({
+        where: { id: member.id },
+        data: {
+          status: nextStatus,
+          ...(accept ? { joined_at: new Date() } : {}),
+        },
+      });
+      await this.auditService.log({
+        client: tx,
+        actorUserId: userId,
+        storeId: member.store_id,
+        action: accept ? 'store.member_invitation_accepted' : 'store.member_invitation_declined',
+        entityType: 'store_member',
+        entityId: member.id,
+        ipAddress: ip,
+        userAgent,
+        beforeData: { status: member.status },
+        afterData: { status: saved.status },
+      });
+      return saved;
+    });
+
+    return {
+      memberId: updated.id,
+      storeId: updated.store_id,
+      storeName: member.stores.name,
+      status: updated.status,
+      joinedAt: updated.joined_at,
+    };
+  }
+
   private async findUserWithAccess(userId: string): Promise<UserWithAccess> {
     const user = await this.findUserWithAccessOrNull(userId);
     if (!user) throw new UnauthorizedException('Usuário não encontrado.');

@@ -9,6 +9,7 @@ import {
   ParseUUIDPipe,
   Patch,
   Post,
+  Query,
   Req,
 } from '@nestjs/common';
 import { Request } from 'express';
@@ -25,6 +26,12 @@ import {
 import {
   AddStoreMemberDto,
   CreateStoreRoleDto,
+  InviteStoreCourierDto,
+  InviteStoreMemberDto,
+  RegisterStoreEmployeeDto,
+  StoreActivityQueryDto,
+  UpdateMemberPermissionsDto,
+  UpdateStoreCourierStatusDto,
   UpdateStoreMemberDto,
   UpdateStoreRoleDto,
 } from './dto/store-team.dto';
@@ -249,6 +256,28 @@ export class StorePanelController {
     return this.storePanelService.addMember(user, storeId, dto, getAuditContext(request));
   }
 
+  @Post('members/invite')
+  @RequireStorePermission('store_members.manage')
+  inviteMember(
+    @CurrentUser() user: AuthenticatedUser,
+    @Param('storeId', new ParseUUIDPipe({ version: '4' })) storeId: string,
+    @Body() dto: InviteStoreMemberDto,
+    @Req() request: Request,
+  ) {
+    return this.storePanelService.inviteMember(user, storeId, dto, getAuditContext(request));
+  }
+
+  @Post('members/register')
+  @RequireStorePermission('store_members.manage')
+  registerEmployee(
+    @CurrentUser() user: AuthenticatedUser,
+    @Param('storeId', new ParseUUIDPipe({ version: '4' })) storeId: string,
+    @Body() dto: RegisterStoreEmployeeDto,
+    @Req() request: Request,
+  ) {
+    return this.storePanelService.registerEmployee(user, storeId, dto, getAuditContext(request));
+  }
+
   @Patch('members/:memberId')
   @RequireStorePermission('store_members.manage')
   updateMember(
@@ -259,6 +288,24 @@ export class StorePanelController {
     @Req() request: Request,
   ) {
     return this.storePanelService.updateMember(
+      user,
+      storeId,
+      memberId,
+      dto,
+      getAuditContext(request),
+    );
+  }
+
+  @Patch('members/:memberId/permissions')
+  @RequireStorePermission('store_members.manage')
+  updateMemberPermissions(
+    @CurrentUser() user: AuthenticatedUser,
+    @Param('storeId', new ParseUUIDPipe({ version: '4' })) storeId: string,
+    @Param('memberId', new ParseUUIDPipe({ version: '4' })) memberId: string,
+    @Body() dto: UpdateMemberPermissionsDto,
+    @Req() request: Request,
+  ) {
+    return this.storePanelService.updateMemberPermissions(
       user,
       storeId,
       memberId,
@@ -283,6 +330,15 @@ export class StorePanelController {
     );
   }
 
+  @Get('activity-history')
+  @RequireStorePermission('store_members.manage')
+  getActivityHistory(
+    @Param('storeId', new ParseUUIDPipe({ version: '4' })) storeId: string,
+    @Query() query: StoreActivityQueryDto,
+  ) {
+    return this.storePanelService.getActivityHistory(storeId, query);
+  }
+
   // Entregadores e entregas
   @Get('couriers')
   @RequireStorePermission('store_couriers.manage')
@@ -290,10 +346,61 @@ export class StorePanelController {
     return this.storePanelService.listCouriers(storeId);
   }
 
+  @Post('couriers/invite')
+  @RequireStorePermission('store_couriers.manage')
+  inviteCourier(
+    @CurrentUser() user: AuthenticatedUser,
+    @Param('storeId', new ParseUUIDPipe({ version: '4' })) storeId: string,
+    @Body() dto: InviteStoreCourierDto,
+    @Req() request: Request,
+  ) {
+    return this.storePanelService.inviteCourier(user, storeId, dto, getAuditContext(request));
+  }
+
+  @Patch('couriers/:linkId/status')
+  @RequireStorePermission('store_couriers.manage')
+  updateCourierLinkStatus(
+    @CurrentUser() user: AuthenticatedUser,
+    @Param('storeId', new ParseUUIDPipe({ version: '4' })) storeId: string,
+    @Param('linkId', new ParseUUIDPipe({ version: '4' })) linkId: string,
+    @Body() dto: UpdateStoreCourierStatusDto,
+    @Req() request: Request,
+  ) {
+    return this.storePanelService.updateCourierLinkStatus(
+      user,
+      storeId,
+      linkId,
+      dto,
+      getAuditContext(request),
+    );
+  }
+
+  @Delete('couriers/:linkId')
+  @RequireStorePermission('store_couriers.manage')
+  removeCourierLink(
+    @CurrentUser() user: AuthenticatedUser,
+    @Param('storeId', new ParseUUIDPipe({ version: '4' })) storeId: string,
+    @Param('linkId', new ParseUUIDPipe({ version: '4' })) linkId: string,
+    @Req() request: Request,
+  ) {
+    return this.storePanelService.removeCourierLink(
+      user,
+      storeId,
+      linkId,
+      getAuditContext(request),
+    );
+  }
+
   @Get('deliveries')
   @RequireStorePermission('store_deliveries.view')
   listDeliveries(@Param('storeId', new ParseUUIDPipe({ version: '4' })) storeId: string) {
     return this.storePanelService.listDeliveries(storeId);
+  }
+
+  @Get('deliveries/history')
+  @RequireStorePermission('store_deliveries.view')
+  listDeliveriesHistory(@Param('storeId', new ParseUUIDPipe({ version: '4' })) storeId: string) {
+    return this.storePanelService.listDeliveriesHistory(storeId);
   }
 
   // Relatórios e financeiro

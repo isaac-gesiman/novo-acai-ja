@@ -9,7 +9,8 @@
 - **Etapa 05 — Cadastro e Gerenciamento de Lojas:** Concluída.
 - **Etapa 06 — Cadastro, Documentação e Aprovação de Entregadores:** Concluída.
 - **Etapa 07 — Catálogo e Ingredientes:** Concluída.
-- **Etapas 08 a 15:** Pendentes.
+- **Etapa 08 - Funcion?rios e entregadores vinculados ?s lojas:** Conclu?da.
+- **Etapas 09 a 15:** Pendentes.
 
 ## Detalhamento
 
@@ -112,6 +113,21 @@
   - `npm run typecheck` e `npm run build`: sucesso.
   - `npm test`: **63/63 testes E2E aprovados** em 5 suítes, incluindo 12 cenários de `catalog.e2e-spec.ts`.
 - **Pendências:** montador visual/frontend (Prompt 07 / Etapa 11), fotos reais de marcas somente com autorização e revisão de direitos; credenciais/Firebase Blaze continuam sob responsabilidade do proprietário.
+
+### Etapa 08 - Funcion?rios e entregadores vinculados ?s lojas (Conclu?da)
+- Criada a migra??o `20261223000200_store_team_and_courier_links` (14 migra??es no total): adiciona `invited` ao enum `store_courier_status` para convites de v?nculo de entregador pr?prio com aceite.
+- Backend real de equipe por loja: convite por e-mail (`/stores/:storeId/members/invite`), cadastro individual (`/members/register`), altera??o de fun??o/status, permiss?es individuais (`/members/:memberId/permissions`), remo??o e hist?rico (`/activity-history`).
+- Convites de funcion?rio exigem aceite do pr?prio usu?rio (`/users/me/store-invitations/:memberId/accept|decline`); v?nculo s? ativa ap?s aceite. O fluxo legado `POST /members` tamb?m cria convite pendente.
+- Permiss?es administrativas/financeiras exclusivas (`STORE_ADMIN_ONLY_PERMISSIONS`) n?o podem ser atribu?das a funcion?rios; financeiro sens?vel permanece restrito ao perfil administrativo. Funcion?rio n?o altera/remove o pr?prio acesso nem a pr?pria fun??o.
+- Isolamento multiloja refor?ado por `StoreAccessGuard` + `StoreAccessService`: membro atua s? na loja vinculada; mesmo usu?rio pode ter v?nculos independentes por loja; cross-loja retorna 403/404 e ? auditado.
+- Entregadores vinculados: consulta, convite, suspens?o/reativa??o/cancelamento, remo??o e hist?rico de entregas da loja. Loja s? convida entregador aprovado pela plataforma e n?o aprova documentos legais.
+- Entregador aceita/recusa convite em `/couriers/me/store-invitations`; aceite s? ativa com entregador aprovado e loja aprovada/habilitada. V?nculo removido exige novo convite aceito. Entregador consulta lojas autorizadas em `/couriers/me/stores`.
+- Bloqueios de ofertas/entregas/hist?rico/ganhos respeitam v?nculo ativo (`store_couriers.status='active'`) e `work_mode`, impedindo acesso a loja n?o autorizada.
+- Auditoria em `audit_logs` e notifica??es in-app para convites/decis?es/permiss?es/status.
+- **Testes executados (todos aprovados):**
+  - `npm run typecheck`, `npm run build`.
+  - `prisma validate`, `prisma migrate status` (14), `prisma migrate diff --from-url/--to-schema-datamodel` (vazio), seed, `schema_integrity_test.sql`.
+  - `npm test`: **66/66 testes E2E aprovados** (6 su?tes), incluindo `store-team.e2e-spec.ts` (3 cen?rios: convite/aceite/permiss?es/revoga??o/bloqueio financeiro/cross-loja/autoeleva??o; m?ltiplos v?nculos independentes; v?nculo de entregador com aprova??o da plataforma, aceite, isolamento, suspens?o, desvincula??o e reconvite).
 
 ### Publicação inicial — Firebase Hosting (página estática)
 - Configurado o projeto Firebase `novo-acai-ja` (`.firebaserc`, `firebase.json`) com Hosting público em `https://novo-acai-ja.web.app`.

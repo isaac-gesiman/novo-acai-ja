@@ -1946,6 +1946,7 @@ enum selection_type {
 }
 
 enum store_courier_status {
+  invited
   active
   suspended
   removed

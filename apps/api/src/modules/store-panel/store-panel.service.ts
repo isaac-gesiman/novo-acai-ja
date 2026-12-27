@@ -1,6 +1,7 @@
 import {
   BadRequestException,
   ConflictException,
+  ForbiddenException,
   Injectable,
   NotFoundException,
   ServiceUnavailableException,
@@ -8,12 +9,25 @@ import {
 import { Prisma } from '@prisma/client';
 import { PrismaService } from '../../prisma/prisma.service';
 import { AuditService } from '../audit/audit.service';
+import { NotificationsService } from '../notifications/notifications.service';
 import { AuthenticatedUser } from '../../common/interfaces/authenticated-user.interface';
 import { AccessAuditContext, StoreAccessService } from '../access-control/store-access.service';
-import { isStorePermission } from '../../common/permissions.constants';
+import {
+  DEFAULT_STORE_EMPLOYEE_PERMISSIONS,
+  isAdminOnlyStorePermission,
+  isStorePermission,
+} from '../../common/permissions.constants';
+import { hashPassword } from '../../common/utils/password.util';
+import { normalizeEmail, normalizePhone } from '../../common/utils/request.util';
 import {
   AddStoreMemberDto,
   CreateStoreRoleDto,
+  InviteStoreCourierDto,
+  InviteStoreMemberDto,
+  RegisterStoreEmployeeDto,
+  StoreActivityQueryDto,
+  UpdateMemberPermissionsDto,
+  UpdateStoreCourierStatusDto,
   UpdateStoreMemberDto,
   UpdateStoreRoleDto,
 } from './dto/store-team.dto';
@@ -32,6 +46,7 @@ export class StorePanelService {
   constructor(
     private readonly prisma: PrismaService,
     private readonly auditService: AuditService,
+    private readonly notificationsService: NotificationsService,
     private readonly storeAccess: StoreAccessService,
   ) {}
 
@@ -732,7 +747,10 @@ export class StorePanelService {
   ) {
     const role = await this.prisma.store_roles.findUnique({
       where: { id: roleId },
-      include: { store_role_permissions: { include: { permissions: true } } },
+      include: {
+        store_role_permissions: { include: { permissions: true } },
+        store_members: { select: { user_id: true } },
+      },
     });
     if (!role) throw new NotFoundException('Função não encontrada.');
     await this.storeAccess.assertResourceInStore(
@@ -742,6 +760,17 @@ export class StorePanelService {
       'store_roles.manage',
       context,
     );
+
+    const store = await this.prisma.stores.findUniqueOrThrow({
+      where: { id: storeId },
+      select: { owner_user_id: true },
+    });
+    if (
+      store.owner_user_id !== user.id &&
+      role.store_members.some((member) => member.user_id === user.id)
+    ) {
+      throw new ForbiddenException('Você não pode alterar a própria função ou nível de acesso.');
+    }
 
     const beforePermissions = role.store_role_permissions
       .map((item) => item.permissions.slug)
@@ -852,29 +881,74 @@ export class StorePanelService {
       throw new NotFoundException('Usuário não encontrado.');
     }
 
+    const store = await this.prisma.stores.findUniqueOrThrow({
+      where: { id: storeId },
+      select: {
+        id: true,
+        name: true,
+        owner_user_id: true,
+        status: true,
+        is_enabled: true,
+        deleted_at: true,
+      },
+    });
+    if (store.status !== 'approved' || !store.is_enabled || store.deleted_at !== null) {
+      throw new BadRequestException(
+        'Somente lojas aprovadas e habilitadas podem vincular funcionários.',
+      );
+    }
+    if (target.id === store.owner_user_id) {
+      throw new BadRequestException('O proprietário já administra esta loja.');
+    }
+    if (target.id === user.id) {
+      throw new ForbiddenException('Você não pode vincular a si mesmo.');
+    }
+
     const role = await this.prisma.store_roles.findUnique({
       where: { id: dto.storeRoleId },
-      select: { id: true, store_id: true, slug: true, name: true },
+      include: { store_role_permissions: { include: { permissions: true } } },
     });
     if (!role) throw new NotFoundException('Função não encontrada.');
     if (role.store_id !== storeId) {
       throw new BadRequestException('A função informada não pertence à loja.');
     }
+    this.assertAssignableEmployeePermissions(
+      role.store_role_permissions.map((item) => item.permissions.slug),
+    );
 
     const existing = await this.prisma.store_members.findUnique({
       where: { store_id_user_id: { store_id: storeId, user_id: dto.userId } },
       include: { store_roles: { select: { id: true, slug: true } } },
     });
 
-    const now = new Date();
+    const employeeGlobalRole = await this.prisma.roles.findUnique({
+      where: { slug: 'store_employee' },
+    });
+
     const member = await this.prisma.$transaction(async (tx) => {
+      const alreadyActive = existing?.status === 'active';
+      if (!alreadyActive && employeeGlobalRole) {
+        await tx.user_roles.upsert({
+          where: {
+            user_id_role_id: { user_id: target.id, role_id: employeeGlobalRole.id },
+          },
+          update: {},
+          create: {
+            user_id: target.id,
+            role_id: employeeGlobalRole.id,
+            granted_by_user_id: user.id,
+          },
+        });
+      }
+
       const saved = existing
         ? await tx.store_members.update({
             where: { id: existing.id },
             data: {
               store_role_id: role.id,
-              status: 'active',
-              joined_at: existing.joined_at ?? now,
+              ...(alreadyActive
+                ? {}
+                : { status: 'invited', invited_by_user_id: user.id }),
             },
             include: { store_roles: { select: { id: true, slug: true, name: true } } },
           })
@@ -883,9 +957,8 @@ export class StorePanelService {
               store_id: storeId,
               user_id: dto.userId,
               store_role_id: role.id,
-              status: 'active',
+              status: 'invited',
               invited_by_user_id: user.id,
-              joined_at: now,
             },
             include: { store_roles: { select: { id: true, slug: true, name: true } } },
           });
@@ -894,7 +967,7 @@ export class StorePanelService {
         client: tx,
         actorUserId: user.id,
         storeId,
-        action: existing ? 'store.member_updated' : 'store.member_added',
+        action: existing ? 'store.member_updated' : 'store.member_invited',
         entityType: 'store_member',
         entityId: saved.id,
         ipAddress: context.ip ?? null,
@@ -913,6 +986,18 @@ export class StorePanelService {
           status: saved.status,
         },
       });
+
+      if (saved.status === 'invited') {
+        await this.notificationsService.emitInApp({
+          client: tx,
+          userId: target.id,
+          storeId,
+          type: 'store.member_invited',
+          title: 'Convite para trabalhar em loja',
+          body: `Você foi convidado para atuar na loja "${store.name}".`,
+          data: { memberId: saved.id, storeId, storeName: store.name },
+        });
+      }
       return saved;
     });
 
@@ -958,21 +1043,53 @@ export class StorePanelService {
       where: { id: storeId },
       select: { owner_user_id: true },
     });
-    if (member.user_id === store.owner_user_id && dto.status && dto.status !== 'active') {
-      throw new BadRequestException('O proprietário da loja não pode ser removido ou suspenso.');
+    if (member.user_id === user.id) {
+      throw new ForbiddenException('Você não pode alterar o próprio nível de acesso.');
+    }
+    if (member.user_id === store.owner_user_id) {
+      throw new BadRequestException('O proprietário da loja não pode ser alterado por este fluxo.');
+    }
+
+    if (dto.status === 'active') {
+      if (member.status === 'invited') {
+        throw new BadRequestException(
+          'O funcionário precisa aceitar o convite antes de ser ativado.',
+        );
+      }
+      if (member.status === 'removed') {
+        throw new BadRequestException(
+          'Um funcionário removido precisa receber um novo convite.',
+        );
+      }
+    }
+    if (member.status === 'removed' && dto.status && dto.status !== 'removed') {
+      throw new BadRequestException(
+        'Um funcionário removido precisa receber um novo convite.',
+      );
+    }
+    if (member.status === 'invited' && dto.status && !['invited', 'removed'].includes(dto.status)) {
+      throw new BadRequestException(
+        'Enquanto o convite estiver pendente, o membro só pode continuar convidado ou ser cancelado.',
+      );
+    }
+    if (dto.status === 'invited' && member.status !== 'invited') {
+      throw new BadRequestException('Use o fluxo de convite para reenviar um convite.');
     }
 
     let nextRole: { id: string; slug: string; name: string } | null = null;
     if (dto.storeRoleId !== undefined) {
       const role = await this.prisma.store_roles.findUnique({
         where: { id: dto.storeRoleId },
-        select: { id: true, store_id: true, slug: true, name: true },
+        include: { store_role_permissions: { include: { permissions: true } } },
       });
       if (!role) throw new NotFoundException('Função não encontrada.');
       if (role.store_id !== storeId) {
         throw new BadRequestException('A função informada não pertence à loja.');
       }
-      nextRole = role;
+      this.assertAssignableEmployeePermissions(
+        role.store_role_permissions.map((item) => item.permissions.slug),
+      );
+      nextRole = { id: role.id, slug: role.slug, name: role.name };
     }
 
     const updated = await this.prisma.$transaction(async (tx) => {
@@ -981,6 +1098,9 @@ export class StorePanelService {
         data: {
           ...(nextRole ? { store_role_id: nextRole.id } : {}),
           ...(dto.status ? { status: dto.status } : {}),
+          ...(dto.status === 'active' && member.joined_at === null
+            ? { joined_at: new Date() }
+            : {}),
         },
         include: { store_roles: { select: { id: true, slug: true, name: true } } },
       });
@@ -1044,6 +1164,9 @@ export class StorePanelService {
       where: { id: storeId },
       select: { owner_user_id: true },
     });
+    if (member.user_id === user.id) {
+      throw new ForbiddenException('Você não pode remover o próprio acesso.');
+    }
     if (member.user_id === store.owner_user_id) {
       throw new BadRequestException('O proprietário da loja não pode ser removido.');
     }
@@ -1088,6 +1211,478 @@ export class StorePanelService {
     return permissions;
   }
 
+  private assertAssignableEmployeePermissions(slugs: string[]) {
+    const unique = [...new Set(slugs)];
+    const invalid = unique.filter((slug) => !isStorePermission(slug));
+    if (invalid.length > 0) {
+      throw new BadRequestException(
+        `Permissões inválidas para loja: ${invalid.join(', ')}.`,
+      );
+    }
+    const adminOnly = unique.filter((slug) => isAdminOnlyStorePermission(slug));
+    if (adminOnly.length > 0) {
+      throw new BadRequestException(
+        `Permissões administrativas ou financeiras exclusivas não podem ser atribuídas a funcionários: ${adminOnly.join(', ')}.`,
+      );
+    }
+  }
+
+  private async resolveEmployeePermissions(slugs: string[]) {
+    const unique = [...new Set(slugs)];
+    this.assertAssignableEmployeePermissions(unique);
+    if (unique.length === 0) return [];
+    const permissions = await this.prisma.permissions.findMany({
+      where: { slug: { in: unique } },
+      select: { id: true, slug: true },
+    });
+    if (permissions.length !== unique.length) {
+      throw new ServiceUnavailableException('Permissões não configuradas. Execute o seed do banco de dados.');
+    }
+    return permissions;
+  }
+
+  private async ensureEmployeeRoleInStore(
+    tx: Prisma.TransactionClient,
+    storeId: string,
+    targetUserId: string,
+    requestedRoleId?: string,
+    requestedPermissions?: string[],
+  ) {
+    if (requestedRoleId && requestedPermissions !== undefined) {
+      throw new BadRequestException(
+        'Informe uma função da loja ou uma lista de permissões, não ambas.',
+      );
+    }
+    if (requestedRoleId) {
+      const role = await tx.store_roles.findUnique({
+        where: { id: requestedRoleId },
+        include: { store_role_permissions: { include: { permissions: true } } },
+      });
+      if (!role) throw new NotFoundException('Função não encontrada.');
+      if (role.store_id !== storeId) {
+        throw new BadRequestException('A função informada não pertence à loja.');
+      }
+      const rolePermissions = role.store_role_permissions.map(
+        (item) => item.permissions.slug,
+      );
+      this.assertAssignableEmployeePermissions(rolePermissions);
+      return {
+        id: role.id,
+        slug: role.slug,
+        name: role.name,
+        permissions: rolePermissions.sort(),
+      };
+    }
+
+    const perms = await this.resolveEmployeePermissions(
+      requestedPermissions ?? DEFAULT_STORE_EMPLOYEE_PERMISSIONS,
+    );
+    const slug = `func-${targetUserId.slice(0, 8)}`;
+    const existingRole = await tx.store_roles.findUnique({
+      where: { store_id_slug: { store_id: storeId, slug } },
+    });
+    const role = existingRole
+      ? await tx.store_roles.update({
+          where: { id: existingRole.id },
+          data: { name: `Funcionário (${targetUserId.slice(0, 8)})` },
+        })
+      : await tx.store_roles.create({
+          data: {
+            store_id: storeId,
+            slug,
+            name: `Funcionário (${targetUserId.slice(0, 8)})`,
+            is_system: false,
+          },
+        });
+
+    await tx.store_role_permissions.deleteMany({ where: { store_role_id: role.id } });
+    if (perms.length > 0) {
+      await tx.store_role_permissions.createMany({
+        data: perms.map((p) => ({ store_role_id: role.id, permission_id: p.id })),
+      });
+    }
+    return {
+      id: role.id,
+      slug: role.slug,
+      name: role.name,
+      permissions: perms.map((p) => p.slug).sort(),
+    };
+  }
+
+  async inviteMember(
+    user: AuthenticatedUser,
+    storeId: string,
+    dto: InviteStoreMemberDto,
+    context: AccessAuditContext,
+  ) {
+    const email = normalizeEmail(dto.email);
+    const target = await this.prisma.users.findUnique({
+      where: { email },
+      select: { id: true, full_name: true, email: true, deleted_at: true },
+    });
+    if (!target || target.deleted_at !== null) {
+      throw new NotFoundException('Usuário não encontrado para o e-mail informado.');
+    }
+
+    const store = await this.prisma.stores.findUniqueOrThrow({
+      where: { id: storeId },
+      select: {
+        id: true,
+        name: true,
+        owner_user_id: true,
+        status: true,
+        is_enabled: true,
+        deleted_at: true,
+      },
+    });
+    if (store.status !== 'approved' || !store.is_enabled || store.deleted_at !== null) {
+      throw new BadRequestException(
+        'Somente lojas aprovadas e habilitadas podem convidar funcionários.',
+      );
+    }
+    if (target.id === store.owner_user_id) {
+      throw new BadRequestException('O proprietário já administra esta loja.');
+    }
+    if (target.id === user.id) {
+      throw new ForbiddenException('Você não pode convidar a si mesmo.');
+    }
+
+    const existing = await this.prisma.store_members.findUnique({
+      where: { store_id_user_id: { store_id: storeId, user_id: target.id } },
+    });
+    if (existing && existing.status === 'active') {
+      throw new ConflictException('Este usuário já é funcionário ativo da loja.');
+    }
+
+    const employeeGlobalRole = await this.prisma.roles.findUnique({
+      where: { slug: 'store_employee' },
+    });
+
+    const saved = await this.prisma.$transaction(async (tx) => {
+      if (employeeGlobalRole) {
+        await tx.user_roles.upsert({
+          where: {
+            user_id_role_id: { user_id: target.id, role_id: employeeGlobalRole.id },
+          },
+          update: {},
+          create: {
+            user_id: target.id,
+            role_id: employeeGlobalRole.id,
+            granted_by_user_id: user.id,
+          },
+        });
+      }
+
+      const roleInfo = await this.ensureEmployeeRoleInStore(
+        tx,
+        storeId,
+        target.id,
+        dto.storeRoleId,
+        dto.permissions,
+      );
+
+      const member = existing
+        ? await tx.store_members.update({
+            where: { id: existing.id },
+            data: {
+              store_role_id: roleInfo.id,
+              status: 'invited',
+              invited_by_user_id: user.id,
+            },
+          })
+        : await tx.store_members.create({
+            data: {
+              store_id: storeId,
+              user_id: target.id,
+              store_role_id: roleInfo.id,
+              status: 'invited',
+              invited_by_user_id: user.id,
+            },
+          });
+
+      await this.auditService.log({
+        client: tx,
+        actorUserId: user.id,
+        storeId,
+        action: 'store.member_invited',
+        entityType: 'store_member',
+        entityId: member.id,
+        ipAddress: context.ip ?? null,
+        userAgent: context.userAgent ?? null,
+        afterData: {
+          userId: target.id,
+          email: target.email,
+          roleId: roleInfo.id,
+          permissions: roleInfo.permissions,
+          status: 'invited',
+        },
+      });
+
+      await this.notificationsService.emitInApp({
+        client: tx,
+        userId: target.id,
+        storeId,
+        type: 'store.member_invited',
+        title: 'Convite para trabalhar em loja',
+        body: `Você foi convidado para atuar na loja "${store.name}".`,
+        data: { memberId: member.id, storeId, storeName: store.name },
+      });
+
+      return { member, roleInfo };
+    });
+
+    return {
+      id: saved.member.id,
+      storeId,
+      userId: target.id,
+      userName: target.full_name,
+      userEmail: target.email,
+      status: saved.member.status,
+      role: saved.roleInfo,
+    };
+  }
+
+  async registerEmployee(
+    user: AuthenticatedUser,
+    storeId: string,
+    dto: RegisterStoreEmployeeDto,
+    context: AccessAuditContext,
+  ) {
+    const email = normalizeEmail(dto.email);
+    const existingUser = await this.prisma.users.findUnique({ where: { email } });
+    if (existingUser) {
+      throw new ConflictException('E-mail já cadastrado. Utilize o fluxo de convite.');
+    }
+
+    const passwordHash = await hashPassword(dto.password);
+    const employeeGlobalRole = await this.prisma.roles.findUnique({
+      where: { slug: 'store_employee' },
+    });
+    if (!employeeGlobalRole) {
+      throw new ServiceUnavailableException('Papel store_employee não configurado.');
+    }
+
+    const store = await this.prisma.stores.findUniqueOrThrow({
+      where: { id: storeId },
+      select: {
+        id: true,
+        name: true,
+        status: true,
+        is_enabled: true,
+        deleted_at: true,
+      },
+    });
+    if (store.status !== 'approved' || !store.is_enabled || store.deleted_at !== null) {
+      throw new BadRequestException(
+        'Somente lojas aprovadas e habilitadas podem cadastrar funcionários.',
+      );
+    }
+
+    const created = await this.prisma.$transaction(async (tx) => {
+      const employeeUser = await tx.users.create({
+        data: {
+          email,
+          password_hash: passwordHash,
+          full_name: dto.fullName.trim(),
+          phone: dto.phone ? normalizePhone(dto.phone) : null,
+          status: 'active',
+          password_changed_at: new Date(),
+        },
+      });
+
+      await tx.user_roles.create({
+        data: {
+          user_id: employeeUser.id,
+          role_id: employeeGlobalRole.id,
+          granted_by_user_id: user.id,
+        },
+      });
+
+      const roleInfo = await this.ensureEmployeeRoleInStore(
+        tx,
+        storeId,
+        employeeUser.id,
+        dto.storeRoleId,
+        dto.permissions,
+      );
+
+      const member = await tx.store_members.create({
+        data: {
+          store_id: storeId,
+          user_id: employeeUser.id,
+          store_role_id: roleInfo.id,
+          status: 'active',
+          invited_by_user_id: user.id,
+          joined_at: new Date(),
+        },
+      });
+
+      await this.auditService.log({
+        client: tx,
+        actorUserId: user.id,
+        storeId,
+        action: 'store.employee_registered',
+        entityType: 'store_member',
+        entityId: member.id,
+        ipAddress: context.ip ?? null,
+        userAgent: context.userAgent ?? null,
+        afterData: {
+          userId: employeeUser.id,
+          email: employeeUser.email,
+          roleId: roleInfo.id,
+          permissions: roleInfo.permissions,
+          status: member.status,
+        },
+      });
+
+      await this.notificationsService.emitInApp({
+        client: tx,
+        userId: employeeUser.id,
+        storeId,
+        type: 'store.employee_registered',
+        title: 'Conta de funcionário criada',
+        body: `Sua conta individual foi vinculada à loja "${store.name}".`,
+        data: { memberId: member.id, storeId, storeName: store.name },
+      });
+
+      return { employeeUser, member, roleInfo };
+    });
+
+    return {
+      id: created.member.id,
+      storeId,
+      userId: created.employeeUser.id,
+      userName: created.employeeUser.full_name,
+      userEmail: created.employeeUser.email,
+      status: created.member.status,
+      role: created.roleInfo,
+    };
+  }
+
+  async updateMemberPermissions(
+    user: AuthenticatedUser,
+    storeId: string,
+    memberId: string,
+    dto: UpdateMemberPermissionsDto,
+    context: AccessAuditContext,
+  ) {
+    const member = await this.prisma.store_members.findUnique({
+      where: { id: memberId },
+      include: {
+        store_roles: {
+          include: { store_role_permissions: { include: { permissions: true } } },
+        },
+      },
+    });
+    if (!member) throw new NotFoundException('Membro não encontrado.');
+    await this.storeAccess.assertResourceInStore(
+      user,
+      storeId,
+      member.store_id,
+      'store_members.manage',
+      context,
+    );
+    if (member.user_id === user.id) {
+      throw new ForbiddenException('Você não pode alterar as próprias permissões.');
+    }
+    const store = await this.prisma.stores.findUniqueOrThrow({
+      where: { id: storeId },
+      select: { owner_user_id: true },
+    });
+    if (member.user_id === store.owner_user_id) {
+      throw new BadRequestException('O proprietário da loja não pode ser alterado por este fluxo.');
+    }
+
+    const beforePermissions = member.store_roles.store_role_permissions
+      .map((item) => item.permissions.slug)
+      .sort();
+
+    const roleInfo = await this.prisma.$transaction(async (tx) => {
+      const nextRole = await this.ensureEmployeeRoleInStore(
+        tx,
+        storeId,
+        member.user_id,
+        undefined,
+        dto.permissions,
+      );
+
+      if (member.store_role_id !== nextRole.id) {
+        await tx.store_members.update({
+          where: { id: member.id },
+          data: { store_role_id: nextRole.id },
+        });
+      }
+
+      await this.auditService.log({
+        client: tx,
+        actorUserId: user.id,
+        storeId,
+        action: 'store.member_permissions_updated',
+        entityType: 'store_member',
+        entityId: member.id,
+        ipAddress: context.ip ?? null,
+        userAgent: context.userAgent ?? null,
+        beforeData: { permissions: beforePermissions },
+        afterData: { permissions: nextRole.permissions },
+      });
+
+      return nextRole;
+    });
+
+    return {
+      id: member.id,
+      storeId,
+      userId: member.user_id,
+      status: member.status,
+      role: roleInfo,
+    };
+  }
+
+  async getActivityHistory(storeId: string, query: StoreActivityQueryDto) {
+    const page = query.page ?? 1;
+    const limit = query.limit ?? 30;
+    const where: Prisma.audit_logsWhereInput = {
+      store_id: storeId,
+      ...(query.actorUserId ? { actor_user_id: query.actorUserId } : {}),
+      ...(query.action
+        ? { action: { contains: query.action.trim(), mode: 'insensitive' } }
+        : {}),
+    };
+
+    const [total, items] = await Promise.all([
+      this.prisma.audit_logs.count({ where }),
+      this.prisma.audit_logs.findMany({
+        where,
+        orderBy: { created_at: 'desc' },
+        skip: (page - 1) * limit,
+        take: limit,
+        include: {
+          users: { select: { id: true, full_name: true, email: true } },
+        },
+      }),
+    ]);
+
+    return {
+      items: items.map((log) => ({
+        id: log.id,
+        action: log.action,
+        entityType: log.entity_type,
+        entityId: log.entity_id,
+        result: log.result,
+        reason: log.reason,
+        beforeData: log.before_data,
+        afterData: log.after_data,
+        actor: log.users
+          ? { id: log.users.id, fullName: log.users.full_name, email: log.users.email }
+          : null,
+        createdAt: log.created_at,
+      })),
+      total,
+      page,
+      limit,
+    };
+  }
+
   // -------------------- Entregadores e entregas --------------------
 
   async listCouriers(storeId: string) {
@@ -1099,8 +1694,17 @@ export class StorePanelService {
           select: {
             id: true,
             status: true,
+            work_mode: true,
             is_available: true,
-            users_courier_profiles_user_idTousers: { select: { full_name: true } },
+            is_online: true,
+            users_courier_profiles_user_idTousers: {
+              select: { id: true, full_name: true, phone: true },
+            },
+            courier_vehicles: {
+              where: { is_active: true },
+              take: 1,
+              select: { type: true, brand: true, model: true },
+            },
           },
         },
       },
@@ -1110,11 +1714,269 @@ export class StorePanelService {
         id: link.id,
         storeId: link.store_id,
         courierId: link.courier_id,
+        userId: link.courier_profiles.users_courier_profiles_user_idTousers.id,
         courierName: link.courier_profiles.users_courier_profiles_user_idTousers.full_name,
+        phone: link.courier_profiles.users_courier_profiles_user_idTousers.phone,
         courierStatus: link.courier_profiles.status,
+        workMode: link.courier_profiles.work_mode,
+        isOnline: link.courier_profiles.is_online,
         isAvailable: link.courier_profiles.is_available,
+        vehicle: link.courier_profiles.courier_vehicles[0] ?? null,
         status: link.status,
         linkedAt: link.linked_at,
+      })),
+    };
+  }
+
+  async inviteCourier(
+    user: AuthenticatedUser,
+    storeId: string,
+    dto: InviteStoreCourierDto,
+    context: AccessAuditContext,
+  ) {
+    if (!dto.courierId && !dto.email) {
+      throw new BadRequestException('Informe courierId ou email do entregador.');
+    }
+    if (dto.courierId && dto.email) {
+      throw new BadRequestException('Informe apenas courierId ou email, não ambos.');
+    }
+
+    const store = await this.prisma.stores.findUnique({
+      where: { id: storeId },
+      select: { id: true, name: true, status: true, is_enabled: true, deleted_at: true },
+    });
+    if (!store || store.deleted_at !== null) {
+      throw new NotFoundException('Loja não encontrada.');
+    }
+    if (store.status !== 'approved' || !store.is_enabled) {
+      throw new BadRequestException(
+        'Somente lojas aprovadas e habilitadas podem convidar entregadores.',
+      );
+    }
+
+    const courier = dto.courierId
+      ? await this.prisma.courier_profiles.findUnique({
+          where: { id: dto.courierId },
+          include: { users_courier_profiles_user_idTousers: { select: { id: true, full_name: true } } },
+        })
+      : await this.prisma.courier_profiles.findFirst({
+          where: {
+            users_courier_profiles_user_idTousers: {
+              email: normalizeEmail(dto.email!),
+              deleted_at: null,
+            },
+          },
+          include: { users_courier_profiles_user_idTousers: { select: { id: true, full_name: true } } },
+        });
+
+    if (!courier || courier.deleted_at !== null) {
+      throw new NotFoundException('Entregador não encontrado.');
+    }
+
+    // A loja não pode aprovar documentos legais nem ignorar a aprovação da plataforma.
+    if (courier.status !== 'approved') {
+      throw new BadRequestException(
+        'Somente entregadores com cadastro aprovado pela plataforma podem ser vinculados a lojas.',
+      );
+    }
+
+    const existing = await this.prisma.store_couriers.findUnique({
+      where: { store_id_courier_id: { store_id: storeId, courier_id: courier.id } },
+    });
+    if (existing && existing.status === 'active') {
+      throw new ConflictException('Este entregador já está vinculado e ativo nesta loja.');
+    }
+
+    const link = await this.prisma.$transaction(async (tx) => {
+      const saved = existing
+        ? await tx.store_couriers.update({
+            where: { id: existing.id },
+            data: { status: 'invited', linked_at: new Date() },
+          })
+        : await tx.store_couriers.create({
+            data: {
+              store_id: storeId,
+              courier_id: courier.id,
+              status: 'invited',
+            },
+          });
+
+      await this.auditService.log({
+        client: tx,
+        actorUserId: user.id,
+        storeId,
+        action: 'store.courier_invited',
+        entityType: 'store_courier',
+        entityId: saved.id,
+        ipAddress: context.ip ?? null,
+        userAgent: context.userAgent ?? null,
+        afterData: { courierId: courier.id, status: saved.status },
+      });
+
+      await this.notificationsService.emitInApp({
+        client: tx,
+        userId: courier.users_courier_profiles_user_idTousers.id,
+        storeId,
+        type: 'courier.store_invitation_received',
+        title: 'Convite de vínculo com loja',
+        body: `A loja "${store.name}" convidou você para atuar como entregador vinculado.`,
+        data: { linkId: saved.id, storeId, storeName: store.name },
+      });
+
+      return saved;
+    });
+
+    return {
+      id: link.id,
+      storeId: link.store_id,
+      courierId: link.courier_id,
+      courierName: courier.users_courier_profiles_user_idTousers.full_name,
+      status: link.status,
+      linkedAt: link.linked_at,
+    };
+  }
+
+  async updateCourierLinkStatus(
+    user: AuthenticatedUser,
+    storeId: string,
+    linkId: string,
+    dto: UpdateStoreCourierStatusDto,
+    context: AccessAuditContext,
+  ) {
+    const link = await this.prisma.store_couriers.findUnique({
+      where: { id: linkId },
+      include: {
+        courier_profiles: {
+          select: { status: true, deleted_at: true },
+        },
+      },
+    });
+    if (!link) throw new NotFoundException('Vínculo de entregador não encontrado.');
+    await this.storeAccess.assertResourceInStore(
+      user,
+      storeId,
+      link.store_id,
+      'store_couriers.manage',
+      context,
+    );
+
+    if (link.status === 'removed' && dto.status !== 'removed') {
+      throw new BadRequestException(
+        'Um vínculo removido precisa de um novo convite aceito pelo entregador.',
+      );
+    }
+
+    if (link.status === 'invited') {
+      if (dto.status === 'active') {
+        throw new BadRequestException(
+          'O entregador precisa aceitar o convite antes de ativar o vínculo.',
+        );
+      }
+      if (dto.status !== 'removed') {
+        throw new BadRequestException(
+          'Um convite pendente só pode ser cancelado (removido) pela loja.',
+        );
+      }
+    }
+
+    if (dto.status === 'active') {
+      if (link.status === 'removed') {
+        throw new BadRequestException(
+          'Um vínculo removido precisa de um novo convite aceito pelo entregador.',
+        );
+      }
+      if (
+        link.courier_profiles.status !== 'approved' ||
+        link.courier_profiles.deleted_at !== null
+      ) {
+        throw new BadRequestException(
+          'Somente entregadores aprovados e ativos na plataforma podem ter o vínculo ativado.',
+        );
+      }
+    }
+
+    const updated = await this.prisma.$transaction(async (tx) => {
+      const saved = await tx.store_couriers.update({
+        where: { id: link.id },
+        data: { status: dto.status },
+      });
+
+      await this.auditService.log({
+        client: tx,
+        actorUserId: user.id,
+        storeId,
+        action: 'store.courier_link_status_updated',
+        entityType: 'store_courier',
+        entityId: link.id,
+        ipAddress: context.ip ?? null,
+        userAgent: context.userAgent ?? null,
+        beforeData: { status: link.status },
+        afterData: {
+          status: saved.status,
+          courierPlatformStatus: link.courier_profiles.status,
+        },
+      });
+
+      return saved;
+    });
+
+    return {
+      id: updated.id,
+      storeId: updated.store_id,
+      courierId: updated.courier_id,
+      status: updated.status,
+      linkedAt: updated.linked_at,
+    };
+  }
+
+  async removeCourierLink(
+    user: AuthenticatedUser,
+    storeId: string,
+    linkId: string,
+    context: AccessAuditContext,
+  ) {
+    return this.updateCourierLinkStatus(
+      user,
+      storeId,
+      linkId,
+      { status: 'removed' },
+      context,
+    );
+  }
+
+  async listDeliveriesHistory(storeId: string) {
+    const deliveries = await this.prisma.deliveries.findMany({
+      where: {
+        store_id: storeId,
+        status: { in: ['delivered', 'cancelled', 'failed'] },
+      },
+      orderBy: [{ delivered_at: 'desc' }, { created_at: 'desc' }],
+      take: 100,
+      select: {
+        id: true,
+        order_id: true,
+        store_id: true,
+        courier_id: true,
+        status: true,
+        delivery_fee_cents: true,
+        courier_amount_cents: true,
+        delivered_at: true,
+        cancelled_at: true,
+        created_at: true,
+      },
+    });
+    return {
+      items: deliveries.map((delivery) => ({
+        id: delivery.id,
+        orderId: delivery.order_id,
+        storeId: delivery.store_id,
+        courierId: delivery.courier_id,
+        status: delivery.status,
+        deliveryFeeCents: cents(delivery.delivery_fee_cents),
+        courierAmountCents: cents(delivery.courier_amount_cents),
+        deliveredAt: delivery.delivered_at,
+        cancelledAt: delivery.cancelled_at,
+        createdAt: delivery.created_at,
       })),
     };
   }

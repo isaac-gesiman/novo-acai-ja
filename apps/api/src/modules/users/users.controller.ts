@@ -79,6 +79,43 @@ export class UsersController {
     );
   }
 
+  @Get('me/store-invitations')
+  listMyStoreInvitations(@CurrentUser() user: AuthenticatedUser) {
+    return this.usersService.listStoreInvitations(user.id);
+  }
+
+  @Post('me/store-invitations/:memberId/accept')
+  @HttpCode(HttpStatus.OK)
+  acceptStoreInvitation(
+    @CurrentUser() user: AuthenticatedUser,
+    @Param('memberId', new ParseUUIDPipe({ version: '4' })) memberId: string,
+    @Req() request: Request,
+  ) {
+    return this.usersService.respondToStoreInvitation(
+      user.id,
+      memberId,
+      true,
+      getClientIp(request),
+      getUserAgent(request),
+    );
+  }
+
+  @Post('me/store-invitations/:memberId/decline')
+  @HttpCode(HttpStatus.OK)
+  declineStoreInvitation(
+    @CurrentUser() user: AuthenticatedUser,
+    @Param('memberId', new ParseUUIDPipe({ version: '4' })) memberId: string,
+    @Req() request: Request,
+  ) {
+    return this.usersService.respondToStoreInvitation(
+      user.id,
+      memberId,
+      false,
+      getClientIp(request),
+      getUserAgent(request),
+    );
+  }
+
   @Get()
   @RequirePermissions('users.manage')
   listUsers(@Query() query: ListUsersQueryDto) {

@@ -2797,6 +2797,118 @@ export class CouriersService {
     return `***${clean.slice(-4)}`;
   }
 
+  async listLinkedStores(userId: string) {
+    const profile = await this.getCourierProfileOrFail(userId);
+    const links = await this.prisma.store_couriers.findMany({
+      where: { courier_id: profile.id, status: 'active' },
+      orderBy: { linked_at: 'desc' },
+      include: {
+        stores: { select: { id: true, name: true, slug: true, status: true } },
+      },
+    });
+    return {
+      items: links.map((link) => ({
+        linkId: link.id,
+        storeId: link.store_id,
+        storeName: link.stores.name,
+        storeSlug: link.stores.slug,
+        storeStatus: link.stores.status,
+        status: link.status,
+        linkedAt: link.linked_at,
+      })),
+    };
+  }
+
+  async listStoreInvitations(userId: string) {
+    const profile = await this.getCourierProfileOrFail(userId);
+    const links = await this.prisma.store_couriers.findMany({
+      where: { courier_id: profile.id, status: 'invited' },
+      orderBy: { linked_at: 'desc' },
+      include: {
+        stores: { select: { id: true, name: true, slug: true } },
+      },
+    });
+    return {
+      items: links.map((link) => ({
+        linkId: link.id,
+        storeId: link.store_id,
+        storeName: link.stores.name,
+        storeSlug: link.stores.slug,
+        status: link.status,
+        invitedAt: link.linked_at,
+      })),
+    };
+  }
+
+  async respondToStoreInvitation(
+    user: AuthenticatedUser,
+    linkId: string,
+    accept: boolean,
+    context: AccessAuditContext,
+  ) {
+    const profile = await this.getCourierProfileOrFail(user.id);
+    const link = await this.prisma.store_couriers.findUnique({
+      where: { id: linkId },
+      include: {
+        stores: {
+          select: { id: true, name: true, status: true, is_enabled: true, deleted_at: true },
+        },
+      },
+    });
+    if (!link || link.courier_id !== profile.id) {
+      throw new NotFoundException('Convite de vínculo não encontrado.');
+    }
+    if (link.status !== 'invited') {
+      throw new BadRequestException('Este convite não está mais pendente.');
+    }
+    if (accept && profile.status !== 'approved') {
+      throw new ForbiddenException(
+        'Somente entregadores aprovados na plataforma podem aceitar vínculos com lojas.',
+      );
+    }
+    if (
+      accept &&
+      (link.stores.status !== 'approved' ||
+        !link.stores.is_enabled ||
+        link.stores.deleted_at !== null)
+    ) {
+      throw new BadRequestException(
+        'A loja do convite não está aprovada e habilitada para receber o vínculo.',
+      );
+    }
+
+    const nextStatus = accept ? 'active' : 'removed';
+    const updated = await this.prisma.$transaction(async (tx) => {
+      const saved = await tx.store_couriers.update({
+        where: { id: link.id },
+        data: { status: nextStatus, linked_at: new Date() },
+      });
+      await this.auditService.log({
+        client: tx,
+        actorUserId: user.id,
+        storeId: link.store_id,
+        action: accept
+          ? 'courier.store_invitation_accepted'
+          : 'courier.store_invitation_declined',
+        entityType: 'store_courier',
+        entityId: link.id,
+        ipAddress: context.ip ?? null,
+        userAgent: context.userAgent ?? null,
+        beforeData: { status: link.status },
+        afterData: { status: saved.status },
+      });
+      return saved;
+    });
+
+    return {
+      linkId: updated.id,
+      storeId: updated.store_id,
+      storeName: link.stores.name,
+      status: updated.status,
+      linkedAt: updated.linked_at,
+    };
+  }
+
   private async getCourierProfileOrFail(userId: string) {
     const profile = await this.prisma.courier_profiles.findUnique({
       where: { user_id: userId },

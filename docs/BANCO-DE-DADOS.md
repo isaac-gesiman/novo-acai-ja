@@ -6,7 +6,7 @@ O banco foi modelado e implementado em PostgreSQL 17 + PostGIS, com Prisma ORM 6
 
 - **Local dos arquivos:** `apps/api/prisma/`
 - **Schema Prisma:** `apps/api/prisma/schema.prisma` (78 tabelas de domínio, tipos enumerados e relações)
-- **Migrações:** `apps/api/prisma/migrations/` (13 migrações versionadas, aplicadas em ordem)
+- **Migrações:** `apps/api/prisma/migrations/` (14 migrações versionadas, aplicadas em ordem)
 - **Dados de referência:** `apps/api/prisma/seed.sql` (idempotente)
 - **Testes SQL:** `apps/api/prisma/tests/schema_integrity_test.sql`
 - **Variáveis de ambiente de exemplo:** `apps/api/.env.example` (sem credenciais reais)
@@ -197,7 +197,7 @@ O seed não cria usuários, lojas, produtos nem credenciais. O primeiro `SUPER_A
 Ambiente de validação: PostgreSQL 17.10 com PostGIS 3.7.0, Node.js 22.24.0 e Prisma 6.19.3.
 
 - `npx prisma validate`: schema válido.
-- `npx prisma migrate deploy` em banco vazio: 13 migrações aplicadas com sucesso (incluindo `20261223000100_ingredient_variants`).
+- `npx prisma migrate deploy` em banco vazio: 14 migrações aplicadas com sucesso (incluindo `20261223000100_ingredient_variants`).
 - Segunda execução de `npx prisma migrate deploy`: nenhuma migração pendente.
 - `npx prisma migrate status`: banco atualizado.
 - `npx prisma generate`: Prisma Client gerado com sucesso.
@@ -224,3 +224,7 @@ Ambiente de validação: PostgreSQL 17.10 com PostGIS 3.7.0, Node.js 22.24.0 e P
 - Os módulos de negócio das etapas seguintes (montador visual, pedidos, pagamentos, entregas, notificações externas, frontend etc.) ainda não foram implementados; as Etapas 03 a 07 entregaram autenticação/usuários, autorização/auditoria, lojas, entregadores e catálogo/ingredientes.
 - Limpeza automática de `login_attempts`, sessões expiradas, `courier_locations` expiradas e de documentos de entregadores conforme `retention_until`/`expires_at` depende de job/rotina a implementar nas próximas etapas.
 - Nenhuma migração foi executada em banco de produção; o proprietário deverá fornecer a `DATABASE_URL` do ambiente real.
+
+
+## Etapa 08
+- Migra??o `20261223000200_store_team_and_courier_links`: adiciona valor `invited` ao enum `store_courier_status` (total 14 migra??es; 78 tabelas).

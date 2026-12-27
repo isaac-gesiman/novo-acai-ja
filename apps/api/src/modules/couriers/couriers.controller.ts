@@ -167,6 +167,50 @@ export class CouriersController {
     return this.couriersService.getOwnReviews(user.id);
   }
 
+  @Get('me/stores')
+  @RequirePermissions('couriers.manage_own')
+  listLinkedStores(@CurrentUser() user: AuthenticatedUser) {
+    return this.couriersService.listLinkedStores(user.id);
+  }
+
+  @Get('me/store-invitations')
+  @RequirePermissions('couriers.manage_own')
+  listStoreInvitations(@CurrentUser() user: AuthenticatedUser) {
+    return this.couriersService.listStoreInvitations(user.id);
+  }
+
+  @Post('me/store-invitations/:linkId/accept')
+  @HttpCode(HttpStatus.OK)
+  @RequirePermissions('couriers.manage_own')
+  acceptStoreInvitation(
+    @CurrentUser() user: AuthenticatedUser,
+    @Param('linkId', new ParseUUIDPipe({ version: '4' })) linkId: string,
+    @Req() request: Request,
+  ) {
+    return this.couriersService.respondToStoreInvitation(
+      user,
+      linkId,
+      true,
+      getAuditContext(request),
+    );
+  }
+
+  @Post('me/store-invitations/:linkId/decline')
+  @HttpCode(HttpStatus.OK)
+  @RequirePermissions('couriers.manage_own')
+  declineStoreInvitation(
+    @CurrentUser() user: AuthenticatedUser,
+    @Param('linkId', new ParseUUIDPipe({ version: '4' })) linkId: string,
+    @Req() request: Request,
+  ) {
+    return this.couriersService.respondToStoreInvitation(
+      user,
+      linkId,
+      false,
+      getAuditContext(request),
+    );
+  }
+
   @Get('me/documents')
   @RequirePermissions('courier_documents.read_own')
   listOwnDocuments(@CurrentUser() user: AuthenticatedUser) {

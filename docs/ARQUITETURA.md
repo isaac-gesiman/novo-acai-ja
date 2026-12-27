@@ -82,3 +82,7 @@ Cada módulo possui responsabilidade única, controllers, services, DTOs e teste
 - **Pagamentos:** Definir provedor (ex.: Mercado Pago) e obter credenciais de sandbox/produção.
 - **Mapas/Rotas:** Configurar instâncias/políticas de uso de Nominatim e OSRM para produção.
 - **Push (Android):** Configurar credenciais (ex.: FCM) na Etapa 13.
+
+
+## Atualiza??o Etapa 08
+- Store panel passou a gerenciar convites/aceite/permiss?es individuais de funcion?rios e convites/aceite/status de entregadores vinculados por loja, com auditoria e isolamento no servidor.
